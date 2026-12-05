@@ -1,0 +1,84 @@
+{{- with .Values.trialShows }}
+{{- if .enabled }}
+# Hourly: steps up Sonarr shows tagged "trial" as they get watched in Plex,
+# and pauses the trial Trakt list past the storage budget. See
+# files/trial-shows.py. Ignored trials are deleted by Maintainerr.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trial-shows
+  labels:
+    app.kubernetes.io/name: trial-shows
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+data:
+  trial-shows.py: |
+{{ $.Files.Get "files/trial-shows.py" | indent 4 }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: trial-shows
+  labels:
+    app.kubernetes.io/name: trial-shows
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  schedule: {{ .schedule | quote }}
+  timeZone: {{ $.Values.env.TZ | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: trial-shows
+            app.kubernetes.io/instance: {{ $.Release.Name }}
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 65534
+            runAsGroup: 65534
+          containers:
+            - name: trial-shows
+              image: {{ .image | quote }}
+              command: ["python", "/script/trial-shows.py"]
+              env:
+                - name: SONARR_URL
+                  value: "http://sonarr:8989"
+                - name: PLEX_URL
+                  value: {{ .plexUrl | quote }}
+                - name: PLEX_TV_SECTION
+                  value: {{ .plexTvSection | quote }}
+                - name: BUDGET_GB
+                  value: {{ .budgetGB | quote }}
+                - name: FALLBACK_DAYS
+                  value: {{ .fallbackDays | quote }}
+                - name: DRY_RUN
+                  value: {{ .dryRun | quote }}
+                - name: SONARR_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: sonarr-api
+                      key: SONARR_API_KEY
+                - name: PLEX_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: plex-token
+                      key: PLEX_TOKEN
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+              volumeMounts:
+                - name: script
+                  mountPath: /script
+          volumes:
+            - name: script
+              configMap:
+                name: trial-shows
+{{- end }}
+{{- end }}

@@ -90,3 +90,6 @@ apps:
 
 sonarrCleanup:
   enabled: true
+
+trialShows:
+  enabled: true

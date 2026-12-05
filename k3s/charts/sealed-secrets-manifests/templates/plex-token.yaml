@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: plex-token
+  namespace: media
+spec:
+  encryptedData:
+    PLEX_TOKEN: AgCP7hPm9QQrvMqv2yUjUbgoF9oRO7hzxajnzBDljiva58vLziZEJf5pzhSwephhy/LgdUPrGymyaa8r9Pc6ENCbBPWDuhBYz0hPxTrO/Jned4nK4BnrqMdT0RmZKXjbi8Wqc/HCHwvAmjq+nDFxPugi3e2B79wX4ScGBt8Mf+bT9uEh2e0zkt1kkppjg9pc4rrB+CswJihnmaCndjxyk7yWccTLRMWyq84yHbEGdHFhDiE/PeLJ11RphGFsh/d1dz1D7uR4TDPg/jITu8va5uiEK0FYQuZ0k3wz/mX4MabEbw/V5APtfRr6YgakI9DvptV+UbhlaGSMnkW/aOfLHw9f0HL3WiY4sIsll/ztZjzjCrDoykJfwJVOr2FGyGHGTPYhk86+AFvW2Wkqm1Mn9pwfBEqNKWLdXSNqoFG7r3WMqDQurqHqGmkfuvu2wNEAAAg7iTn9twc95jwRV17k+trj9W9OBjKO7/wjjrZmfkNjYicaDGnfrqV2fNfqocBeg648tpFB4vr2bLM2Q96LlfxHChh7dFsTvqIYJtNtggwJJyYkLLlAAnpmLBE4/6nCnP7rRwKzi8fnZNE96D4ogg+m4cgJVK1YXPwoNcGNrPRsy1L2k5U3SXoWHgh7rMxG4Xjdf7H5QARKsR5m0FZULLQjKL20mT82ZtmKhMRLQeOiRGPsyJJff8klAsAXByl9NFsd/dnCwnwW8Y9aGNAws6vJw8UBNA==
+  template:
+    metadata:
+      name: plex-token
+      namespace: media
