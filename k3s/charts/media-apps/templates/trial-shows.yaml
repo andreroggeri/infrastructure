@@ -53,6 +53,8 @@ spec:
                   value: {{ .plexTvSection | quote }}
                 - name: BUDGET_GB
                   value: {{ .budgetGB | quote }}
+                - name: MAX_TRIALS
+                  value: {{ .maxTrials | quote }}
                 - name: FALLBACK_DAYS
                   value: {{ .fallbackDays | quote }}
                 - name: DRY_RUN

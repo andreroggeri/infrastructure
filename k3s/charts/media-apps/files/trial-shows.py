@@ -8,7 +8,8 @@ pilot monitored) as people watch them in Plex.
   trial tag and search. The show is now a normal Sonarr show.
 - Nothing downloaded FALLBACK_DAYS after being added: monitor the whole first
   season, if the trial budget allows it.
-- Trial shows on disk or downloading past BUDGET_GB: the Trakt list with the
+- More than MAX_TRIALS trial shows, or trial shows on disk or downloading
+  past BUDGET_GB: the Trakt list with the
   trial tag stops adding shows and the fallback above is skipped, until
   Maintainerr's "Shows to try" group deletes ignored trials.
 
@@ -27,6 +28,8 @@ PLEX_TOKEN = os.environ["PLEX_TOKEN"]
 PLEX_TV_SECTION = os.environ["PLEX_TV_SECTION"]
 TRIAL_TAG = os.environ.get("TRIAL_TAG", "trial")
 BUDGET_BYTES = int(float(os.environ["BUDGET_GB"]) * 1e9)
+# A list that suddenly adds many shows is misconfigured: pause it.
+MAX_TRIALS = int(os.environ["MAX_TRIALS"])
 FALLBACK = datetime.timedelta(days=float(os.environ["FALLBACK_DAYS"]))
 DRY_RUN = os.environ.get("DRY_RUN", "") not in ("", "0", "false")
 NOW = datetime.datetime.now(datetime.timezone.utc)
@@ -142,9 +145,10 @@ def main():
             queued_eps.add(item["episodeId"])
 
     used = sum((s.get("statistics") or {}).get("sizeOnDisk", 0) + queued_size.get(s["id"], 0) for s in trials)
-    over_budget = used > BUDGET_BYTES
-    print(f"{len(trials)} trial show(s), {gb(used)} of {gb(BUDGET_BYTES)} budget"
-          + (" - over budget" if over_budget else ""))
+    too_many = len(trials) > MAX_TRIALS
+    over_budget = used > BUDGET_BYTES or too_many
+    print(f"{len(trials)} trial show(s) (max {MAX_TRIALS}), {gb(used)} of {gb(BUDGET_BYTES)} budget"
+          + (" - too many trials" if too_many else "") + (" - over budget" if used > BUDGET_BYTES else ""))
 
     plex_keys = plex_show_keys() if trials else {}
     for series in trials:

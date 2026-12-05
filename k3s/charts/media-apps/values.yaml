@@ -63,5 +63,7 @@ trialShows:
   plexTvSection: 2
   # Trial shows on disk or downloading; past this the trial list pauses.
   budgetGB: 1000
+  # More trial shows than this pauses the list too (guards a broken list).
+  maxTrials: 40
   fallbackDays: 3
   dryRun: false
