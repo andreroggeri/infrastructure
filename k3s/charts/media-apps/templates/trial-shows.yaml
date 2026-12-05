@@ -55,6 +55,12 @@ spec:
                   value: {{ .budgetGB | quote }}
                 - name: MAX_TRIALS
                   value: {{ .maxTrials | quote }}
+                - name: GRAB_AFTER_HOURS
+                  value: {{ .grabAfterHours | quote }}
+                - name: PROMOTED_PROFILE_ID
+                  value: {{ .promotedProfileId | quote }}
+                - name: MAX_EPISODE_GB
+                  value: {{ .maxEpisodeGB | quote }}
                 - name: FALLBACK_DAYS
                   value: {{ .fallbackDays | quote }}
                 - name: DRY_RUN

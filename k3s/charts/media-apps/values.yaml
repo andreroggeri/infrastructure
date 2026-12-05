@@ -65,5 +65,12 @@ trialShows:
   budgetGB: 1000
   # More trial shows than this pauses the list too (guards a broken list).
   maxTrials: 40
+  # Wait this long for Sonarr's automatic search before grabbing a single
+  # episode from any indexer (manual-search-only ones too).
+  grabAfterHours: 1
+  # Largest single episode the job grabs on its own.
+  maxEpisodeGB: 10
   fallbackDays: 3
+  # Sonarr quality profile for promoted (watched) trial shows: HD-1080p.
+  promotedProfileId: 4
   dryRun: false
