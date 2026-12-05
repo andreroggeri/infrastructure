@@ -7,6 +7,9 @@ apps:
   transmission:
     image: lscr.io/linuxserver/transmission:4.1.3
     port: 9091
+    # Login via tinyauth (Pocket ID). Sonarr and Radarr use the in-cluster
+    # address, so the RPC path needs no exception.
+    forwardAuth: true
     nodeName: alexandria
     # Incoming peers, on alexandria's LAN IP (192.168.15.4). Matches
     # peer-port in settings.json and the router's forward.
@@ -25,6 +28,11 @@ apps:
   radarr:
     image: lscr.io/linuxserver/radarr:6.4.4
     port: 7878
+    # Login via tinyauth (Pocket ID); the app's own login is set to External.
+    # /api stays open for Seerr and Prowlarr (API key still needed); /ping
+    # for Uptime Kuma.
+    forwardAuth: true
+    publicPaths: [/api, /feed, /ping]
     configSize: 2Gi
     nodeName: alexandria
     hostPaths:
@@ -33,6 +41,8 @@ apps:
   sonarr:
     image: lscr.io/linuxserver/sonarr:4.0.20
     port: 8989
+    forwardAuth: true
+    publicPaths: [/api, /feed, /ping]
     configSize: 2Gi
     nodeName: alexandria
     hostPaths:
@@ -41,6 +51,8 @@ apps:
   bazarr:
     image: lscr.io/linuxserver/bazarr:1.6.2
     port: 6767
+    forwardAuth: true
+    publicPaths: [/api]
     nodeName: alexandria
     hostPaths:
       - hostPath: /archive/media
@@ -48,6 +60,9 @@ apps:
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:2.6.5
     port: 9696
+    # Sonarr and Radarr reach the indexer feeds at http://prowlarr:9696.
+    forwardAuth: true
+    publicPaths: [/api, /ping]
   # Successor of Overseerr. Migrated its config on first start (2026-10-26).
   seerr:
     image: ghcr.io/seerr-team/seerr:v3.5.1
@@ -60,3 +75,15 @@ apps:
     shareProcessNamespace: true
     extraHosts:
       - overseerr
+  # Media cleanup rules (watched / added date) acting through Sonarr and
+  # Radarr. Uses one media server; set to Plex in its UI. Does not touch
+  # Transmission.
+  maintainerr:
+    image: ghcr.io/maintainerr/maintainerr:3.33.0
+    port: 6246
+    configMountPath: /opt/data
+    forwardAuth: true
+    podSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000

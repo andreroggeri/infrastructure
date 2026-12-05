@@ -123,6 +123,10 @@ metadata:
   labels:
     app.kubernetes.io/name: {{ $name }}
     app.kubernetes.io/instance: {{ $.Release.Name }}
+  {{- if $app.forwardAuth }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: {{ $.Values.ingress.forwardAuthMiddleware }}
+  {{- end }}
 spec:
   ingressClassName: {{ $.Values.ingress.className }}
   rules:
@@ -138,5 +142,34 @@ spec:
                 port:
                   name: http
     {{- end }}
+{{- if $app.publicPaths }}
+---
+# Paths left out of forward-auth, so other apps can reach them. The app's own
+# API key still guards them. Traefik picks the longer path prefix first.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}-public
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  ingressClassName: {{ $.Values.ingress.className }}
+  rules:
+    {{- range $host := prepend ($app.extraHosts | default list) $name }}
+    - host: {{ printf "%s.%s" $host $.Values.ingress.domain | quote }}
+      http:
+        paths:
+          {{- range $app.publicPaths }}
+          - path: {{ . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $name }}
+                port:
+                  name: http
+          {{- end }}
+    {{- end }}
+{{- end }}
 {{- end }}
 {{- end }}

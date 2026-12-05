@@ -8,6 +8,8 @@ ingress:
   className: traefik
   # <app>.<domain>
   domain: ""
+  # Traefik middleware used by apps with forwardAuth: true.
+  forwardAuthMiddleware: tinyauth-forward-auth@kubernetescrd
 
 storageClass: longhorn
 
@@ -28,6 +30,9 @@ apps: {}
 #    configMountPath: /app/config
 #    podSecurityContext: {runAsUser: 1000}
 #    shareProcessNamespace: true
+#    # Put the app behind tinyauth (Pocket ID login), except publicPaths.
+#    forwardAuth: true
+#    publicPaths: [/api]
 #    extraHosts: [oldname]  # more <name>.<domain> hosts for the Ingress
 #    hostPorts:             # opened on the node's own IP (needs nodeName)
 #      - {name: peer-tcp, port: 51413, protocol: TCP}
