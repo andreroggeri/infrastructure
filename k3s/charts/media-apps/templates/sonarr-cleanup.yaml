@@ -1,0 +1,99 @@
+{{- with .Values.sonarrCleanup }}
+{{- if .enabled }}
+# Removes Sonarr shows that have ended and have no files left, e.g. after
+# Maintainerr deleted their last season. Maintainerr can't do this itself: Plex
+# drops a show once its files are gone, so Maintainerr never sees it again.
+# Shows added recently are kept, since a new request has no files until it
+# downloads. Files are never deleted (there are none).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sonarr-cleanup
+  labels:
+    app.kubernetes.io/name: sonarr-cleanup
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+data:
+  cleanup.py: |
+    import datetime, json, os, urllib.request
+
+    url = os.environ["SONARR_URL"].rstrip("/")
+    key = os.environ["SONARR_API_KEY"]
+    min_age = datetime.timedelta(days=int(os.environ["MIN_AGE_DAYS"]))
+    now = datetime.datetime.now(datetime.timezone.utc)
+
+    def call(method, path):
+        req = urllib.request.Request(url + path, method=method, headers={"X-Api-Key": key})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = r.read()
+            return json.loads(body) if body else None
+
+    removed = 0
+    for s in call("GET", "/api/v3/series"):
+        stats = s.get("statistics") or {}
+        added = datetime.datetime.fromisoformat(s["added"].replace("Z", "+00:00"))
+        if (
+            s.get("status") == "ended"
+            and stats.get("episodeFileCount", 0) == 0
+            and stats.get("sizeOnDisk", 0) == 0
+            and now - added > min_age
+        ):
+            call("DELETE", f"/api/v3/series/{s['id']}?deleteFiles=false&addImportListExclusion=false")
+            print(f"removed: {s['title']}")
+            removed += 1
+    print(f"done, removed {removed} show(s)")
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sonarr-cleanup
+  labels:
+    app.kubernetes.io/name: sonarr-cleanup
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  schedule: {{ .schedule | quote }}
+  timeZone: {{ $.Values.env.TZ | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: sonarr-cleanup
+            app.kubernetes.io/instance: {{ $.Release.Name }}
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 65534
+            runAsGroup: 65534
+          containers:
+            - name: cleanup
+              image: {{ .image | quote }}
+              command: ["python", "/script/cleanup.py"]
+              env:
+                - name: SONARR_URL
+                  value: "http://sonarr:8989"
+                - name: MIN_AGE_DAYS
+                  value: {{ .minAgeDays | quote }}
+                - name: SONARR_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: sonarr-api
+                      key: SONARR_API_KEY
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 128Mi
+              volumeMounts:
+                - name: script
+                  mountPath: /script
+          volumes:
+            - name: script
+              configMap:
+                name: sonarr-cleanup
+{{- end }}
+{{- end }}

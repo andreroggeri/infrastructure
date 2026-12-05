@@ -43,3 +43,11 @@ resources:
     memory: 128Mi
   limits:
     memory: 1Gi
+
+# Weekly removal of ended Sonarr shows with no files left
+# (templates/sonarr-cleanup.yaml). Needs the sonarr-api sealed secret.
+sonarrCleanup:
+  enabled: false
+  image: python:3.13-alpine
+  schedule: "0 5 * * 0"
+  minAgeDays: 30

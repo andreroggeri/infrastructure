@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: sonarr-api
+  namespace: media
+spec:
+  encryptedData:
+    SONARR_API_KEY: AgA/M2ba9WDA/Um+0caXgeRxND7q6pB5bZqPdogz6Y1ZqIzip0gPlEj1QK97OZ3ctNks7ysVp/gZL1XskFn609tF3MTMJs49fZYt1yVyafxdXZ5S7yAME1o9d+CbJqVKaVYbAeWxb7dXeVbIvHyNrABYrDo+0BMFprWyqbOKp00vJC41jzckw11D6b1axDIHEgdH15eY3KaxnOFDHpN3dPJhVLC8sYfPqxEdWesb6ouPwHwkl9pHTZ198faBDznwWdXyGRfVvPQ3yenOlDQYYVn8RUegR2tk7ccc8bWdKis+HrzO/v+RyRShIcHMVlUtICqYSm8tFMHxhmm3p0t4i6LgGcgM4r5pwP8GdWFsBA6NClXxOFxbuZ50KSQa+Ddiot9MgEFV9vHhSIVrPpabFIxmiUJKQIH18NUqaV1r4EVoSAHqL3ochEN5hLnHsmdQwlKjtIzZ/EH+0h8wN4ZC9rHOAQYCd+TERdiaza1KEfqijydfMG2mFCLXDheLFQECTvUM0BrgZRtobHfx1X2AbYPjpBBsEkhSpC0moU/A4rk2X6XkrxGjM+DdpbC82IGhUjZD7wCEQu0luTqLn2qDotUVVpDgQhnwJJVtq8L2M6Jj7Y7IX+Db+Wj3t47US9Bd8thuZ+eot5KKO4RSHn/IB7g6ypoE9LisiQ6lIojooOp84nRB2uQ7MBpq2nsRc2nN/RS8Z6n/cUQWKWZNYL2nWyWrc2airOg9PiAyE+yp3EyF7g==
+  template:
+    metadata:
+      name: sonarr-api
+      namespace: media
