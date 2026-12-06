@@ -1,0 +1,27 @@
+# www.agendaodonto.com → agendaodonto.com (path and query kept).
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: www-redirect
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`www.agendaodonto.com`)
+      kind: Rule
+      middlewares:
+        - name: www-to-apex
+      # Never reached: the middleware answers first. A route needs a service.
+      services:
+        - name: agendaodonto-webapp
+          port: 80
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: www-to-apex
+spec:
+  redirectRegex:
+    regex: ^https?://www\.agendaodonto\.com/(.*)
+    replacement: https://agendaodonto.com/${1}
+    permanent: true

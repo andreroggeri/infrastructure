@@ -77,29 +77,8 @@ export const agendaodontoRootRecord = tunnelRecord("agendaodonto-cname-root", "a
 });
 export const agendaodontoApiRecord = tunnelRecord("agendaodonto-cname-api", "api.agendaodonto.com");
 export const agendaodontoAuthRecord = tunnelRecord("agendaodonto-cname-auth", "auth.agendaodonto.com");
-// www only needs to be proxied: the redirect rule below answers it at the edge.
+// www is redirected to the apex by Traefik (k3s/applications/argocd-apps/agendaodonto).
 export const agendaodontoWwwRecord = tunnelRecord("agendaodonto-cname-www", "www.agendaodonto.com");
-
-export const agendaodontoWwwRedirect = new cloudflare.Ruleset("agendaodonto-redirect-www", {
-    zoneId: cloudflareZoneIds.agendaodontoCom,
-    name: "www to apex",
-    kind: "zone",
-    phase: "http_request_dynamic_redirect",
-    rules: [{
-        description: "www.agendaodonto.com → agendaodonto.com",
-        expression: `(http.host eq "www.agendaodonto.com")`,
-        action: "redirect",
-        actionParameters: {
-            fromValue: {
-                statusCode: 301,
-                preserveQueryString: true,
-                targetUrl: {
-                    expression: `concat("https://agendaodonto.com", http.request.uri.path)`,
-                },
-            },
-        },
-    }],
-});
 
 // Other DNS. Staging points at Firebase Hosting; the wildcards point at servers.
 

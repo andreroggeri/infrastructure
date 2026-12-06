@@ -39,8 +39,8 @@ export const homeTunnelRoutes = new cloudflare.ZeroTrustTunnelCloudflaredConfig(
                 service: traefik,
                 originRequest: traefikOrigin,
             },
-            // agendaodonto.com (DNS in ../agendaodonto). www is redirected at the edge.
-            ...["agendaodonto.com", "api.agendaodonto.com", "auth.agendaodonto.com"].map((hostname) => ({
+            // agendaodonto.com (DNS in ../agendaodonto).
+            ...["agendaodonto.com", "www.agendaodonto.com", "api.agendaodonto.com", "auth.agendaodonto.com"].map((hostname) => ({
                 hostname,
                 service: traefik,
                 originRequest: traefikOrigin,
