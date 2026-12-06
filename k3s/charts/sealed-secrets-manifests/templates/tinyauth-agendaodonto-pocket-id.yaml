@@ -1,0 +1,14 @@
+---
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: tinyauth-agendaodonto-pocket-id
+  namespace: tinyauth-agendaodonto
+spec:
+  encryptedData:
+    client-secret: AgBvZikFJVjCxSvq9CQVMNCKOOB7pk8+IpIq4Euwy37MnojpxG3Ps4l2u5tOHX9oVhBkv+cVcFVrz2COeeNdenoXv/N6LVK4iHFhtGz4EmKGs4HChHi1FtpLeqXyv+BxaKVbVF26+58GO2HNc4fJpYUqZpYI6qIFUuCAn/IgupbmTL2NugYH4vjLrDKXzVpYbqp9OHDXfH5Rs5FvEcIVhTZ8N4UGYdFCg4Ahq7o7Mb6+c5OIJt8Zw+vLVz4AeoDrN2hNCChbUT2HBDoZcmMiBVaeV9+EXwDXL1OtLdGmEKYHRULDIAS4O9bKTZxn+TCl6juRWVhdzvlSW9URCbzydhyeleos17r6O+q1pa8dMvXVyMMu/ji/DTCnqKtVbuqX/4KtGvWwmUjxXj1rHpQ6w36PtTrXY1YCBgo/xiPkfyenIwl2vquzhj65mU6czBOCBew0ru4FKd0kX/AzrAbd/YUyLo3Z+Ur7DWo//RE6WNmUV8Qdbij/BfWI5szkPtX7XnpLyAR68jb0ArZAKiKZEW+JOsGusn79ifXyheSpfaS1bd7AmGTKlT4AiRVRE9IVFIfIABp8M9E2c8yhGXC0l113i9HkY7CrZE595gp3ktJ1z7wqsqq687GaQ6/6kiVe6ymxr4R5Fj8NuwJFHRrv5FpKcWcMuJvYEVV/cpsjmwIQIX2MIv8AbUOM8WRf22K7uWNGVxIpI68DC3uK82lj+KLv7OX6NI9eVP2aikM8EDS/hDeoaFSxVpYjMrL6yntYAL6mkcikz/BeajxHsjEDNtnH
+  template:
+    metadata:
+      name: tinyauth-agendaodonto-pocket-id
+      namespace: tinyauth-agendaodonto
