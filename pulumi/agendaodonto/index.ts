@@ -8,7 +8,7 @@ import { oracleCompartmentId, labSubnet } from "../homelab/oracle/network";
 import { cloudflareZoneIds } from "../shared";
 import { homeTunnelTarget } from "../homelab/public-access";
 
-// Production VM (Ampere A1). Its public IP is what *.agendaodonto.com points at.
+// Old production VM (Ampere A1). No longer serves agendaodonto.com.
 export const agendaodontoProductionVm = new oci.core.Instance("agendaodonto-production-vm", {
     availabilityConfig: {
         recoveryAction: "RESTORE_INSTANCE",
@@ -83,16 +83,6 @@ export const agendaodontoIdRecord = tunnelRecord("agendaodonto-cname-id", "id.ag
 export const agendaodontoWwwRecord = tunnelRecord("agendaodonto-cname-www", "www.agendaodonto.com");
 
 // Other DNS. Staging points at Firebase Hosting; the wildcards point at servers.
-
-export const agendaodontoWildcardRecord = new cloudflare.DnsRecord("agendaodonto-a-wildcard", {
-    content: agendaodontoProductionVm.publicIp,
-    name: "*.agendaodonto.com",
-    ttl: 1,
-    type: "A",
-    zoneId: cloudflareZoneIds.agendaodontoCom,
-}, {
-    protect: true,
-});
 
 export const agendaodontoStagingRecord = new cloudflare.DnsRecord("agendaodonto-a-staging", {
     content: "199.36.158.100",
