@@ -1,0 +1,108 @@
+# A second tinyauth, only for agendaodonto.com. Its session cookie is set on
+# the parent of appUrl (agendaodonto.com), so it covers the webapp and api.
+# Logins go to Pocket ID; only the emails in the whitelist get through.
+#
+# Secrets (sealed-secrets-manifests):
+# - tinyauth-agendaodonto-pocket-id: client-secret of the Pocket ID OIDC client
+#   "tinyauth-agendaodonto" (callback URL below).
+# - tinyauth-agendaodonto-whitelist: whitelist, the Dentist's email. Kept out of
+#   this public repo. Not optional: an empty whitelist lets every Pocket ID user in.
+
+image:
+  tag: v5.2.0
+
+# SQLite on a single RWO volume: never run two pods at once.
+deploymentStrategy:
+  type: Recreate
+
+tinyauth:
+  appUrl: https://auth.agendaodonto.com
+  labelProvider: none
+  analytics:
+    enabled: false
+  auth:
+    secureCookie: true
+    # Traefik pods; lets tinyauth see the real client IP.
+    trustedProxies: 10.42.0.0/16
+    userAttributes: []
+  apps: []
+  oauth:
+    autoRedirect: pocketid
+    providers:
+      - id: pocketid
+        name: Pocket ID
+        clientId: tinyauth-agendaodonto
+        clientSecretSecretRef:
+          name: tinyauth-agendaodonto-pocket-id
+          key: client-secret
+        scopes: openid email profile
+        # Pocket ID is public at its own hostname (pulumi/homelab/public-access.ts).
+        authUrl: https://id.local.roggeri.com.br/authorize
+        tokenUrl: https://id.local.roggeri.com.br/api/oidc/token
+        userInfoUrl: https://id.local.roggeri.com.br/api/oidc/userinfo
+        redirectUrl: https://auth.agendaodonto.com/api/oauth/callback/pocketid
+  oidc:
+    clients: []
+
+env:
+  # The chart only renders this setting when true; set it explicitly.
+  - name: TINYAUTH_ANALYTICS_ENABLED
+    value: "false"
+  # Exact email match (comma-separated).
+  - name: TINYAUTH_OAUTH_WHITELIST
+    valueFrom:
+      secretKeyRef:
+        name: tinyauth-agendaodonto-whitelist
+        key: whitelist
+
+ingress:
+  enabled: true
+  className: traefik
+  hosts:
+    - host: auth.agendaodonto.com
+      paths:
+        - path: /
+          pathType: Prefix
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+volumes:
+  - name: data
+    persistentVolumeClaim:
+      claimName: tinyauth-agendaodonto-data
+volumeMounts:
+  - name: data
+    mountPath: /data
+
+extraObjects:
+  # Used by the agendaodonto Ingress (argocd-apps):
+  #   tinyauth-agendaodonto-forward-auth@kubernetescrd
+  - apiVersion: traefik.io/v1alpha1
+    kind: Middleware
+    metadata:
+      name: forward-auth
+    spec:
+      forwardAuth:
+        address: http://tinyauth-agendaodonto.tinyauth-agendaodonto.svc.cluster.local/api/auth/traefik
+        authResponseHeaders:
+          - Remote-User
+          - Remote-Email
+          - Remote-Name
+          - Remote-Groups
+
+  # Sessions only; losing it means logging in again. No backup labels.
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: tinyauth-agendaodonto-data
+    spec:
+      accessModes: [ReadWriteOnce]
+      storageClassName: longhorn
+      resources:
+        requests:
+          storage: 500Mi

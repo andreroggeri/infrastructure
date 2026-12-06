@@ -1,10 +1,16 @@
+import * as pulumi from "@pulumi/pulumi";
 import * as cloudflare from "@pulumi/cloudflare";
-import { cloudflareAccountId } from "../shared";
+import { cloudflareAccountId, cloudflareZoneIds } from "../shared";
 import { homeAssistantRecord, plexRecord } from "./dns";
 import { allowAlexaLambdaPolicy } from "./alexa";
 
 // How Home Assistant and Plex are reachable from the internet:
 // Cloudflare Tunnel into the cluster, guarded by Cloudflare Access (Brazil only, plus the Alexa Lambda).
+
+// Traefik redirects http to https, so the tunnel talks https to it. In-cluster
+// hop, and Traefik's cert for these hosts isn't one the tunnel can check.
+const traefik = "https://traefik.kube-system.svc.cluster.local";
+const traefikOrigin = { noTlsVerify: true };
 
 export const homeTunnel = new cloudflare.ZeroTrustTunnelCloudflared("tunnel-home", {
     accountId: cloudflareAccountId,
@@ -26,6 +32,19 @@ export const homeTunnelRoutes = new cloudflare.ZeroTrustTunnelCloudflaredConfig(
                 hostname: "home.roggeri.com.br",
                 service: "https://home.local.roggeri.com.br",
             },
+            // Pocket ID at its LAN hostname: passkeys are bound to it. Public only
+            // once its DNS record exists (pocketIdPublic below).
+            {
+                hostname: "id.local.roggeri.com.br",
+                service: traefik,
+                originRequest: traefikOrigin,
+            },
+            // agendaodonto.com (DNS in ../agendaodonto). www is redirected at the edge.
+            ...["agendaodonto.com", "api.agendaodonto.com", "auth.agendaodonto.com"].map((hostname) => ({
+                hostname,
+                service: traefik,
+                originRequest: traefikOrigin,
+            })),
             {
                 service: "http_status:404",
             },
@@ -140,3 +159,36 @@ export const plexAccessApp = new cloudflare.ZeroTrustAccessApplication("app-plex
 }, {
     protect: true,
 });
+
+// What a hostname's CNAME points at to go through the tunnel.
+export const homeTunnelTarget = homeTunnel.id.apply((id) => `${id}.cfargotunnel.com`);
+
+// Pocket ID on the internet, for agendaodonto.com logins (the Dentist isn't on the LAN).
+// Off until set: `pulumi config set pocketIdPublic true`.
+// Universal SSL only covers one level (*.roggeri.com.br), so id.local.roggeri.com.br
+// needs an advanced certificate, which needs Advanced Certificate Manager on the zone
+// (paid). Turning this on also sends LAN logins through Cloudflare.
+const pocketIdPublic = new pulumi.Config().getBoolean("pocketIdPublic") ?? false;
+
+export const pocketIdCertificate = pocketIdPublic
+    ? new cloudflare.CertificatePack("cert-id-local-roggeri-com-br", {
+        zoneId: cloudflareZoneIds.roggeriComBr,
+        type: "advanced",
+        hosts: ["roggeri.com.br", "id.local.roggeri.com.br"],
+        certificateAuthority: "lets_encrypt",
+        validationMethod: "txt",
+        validityDays: 90,
+    })
+    : undefined;
+
+// Overrides the *.local wildcard (LAN IP) for this one host.
+export const pocketIdRecord = pocketIdPublic
+    ? new cloudflare.DnsRecord("dns-cname-id-local-roggeri-com-br", {
+        content: homeTunnelTarget,
+        name: "id.local.roggeri.com.br",
+        proxied: true,
+        ttl: 1,
+        type: "CNAME",
+        zoneId: cloudflareZoneIds.roggeriComBr,
+    }, { dependsOn: pocketIdCertificate ? [pocketIdCertificate] : [] })
+    : undefined;

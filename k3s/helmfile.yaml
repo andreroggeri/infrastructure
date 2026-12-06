@@ -25,6 +25,8 @@ repositories:
     url: https://andreroggeri.github.io/memo-mcp/
   - name: tinyauth
     url: https://helm.tinyauth.app
+  - name: argo
+    url: https://argoproj.github.io/argo-helm
 
 releases:
   - name: sealed-secrets-manifests
@@ -263,6 +265,33 @@ releases:
       - ./applications/tinyauth/values.yaml
     needs:
       - longhorn-system/longhorn
+
+  - name: tinyauth-agendaodonto
+    namespace: tinyauth-agendaodonto
+    createNamespace: true
+    chart: tinyauth/tinyauth
+    version: 2.2.0
+    values:
+      - ./applications/tinyauth-agendaodonto/values.yaml
+    needs:
+      - longhorn-system/longhorn
+
+  - name: argocd
+    namespace: argocd
+    createNamespace: true
+    chart: argo/argo-cd
+    version: 10.20.4
+    values:
+      - ./applications/argocd/values.yaml
+
+  - name: argocd-apps
+    namespace: argocd
+    chart: argo/argocd-apps
+    version: 2.0.10
+    values:
+      - ./applications/argocd-apps/values.yaml
+    needs:
+      - argocd/argocd
 
   - name: pombo
     namespace: pombo

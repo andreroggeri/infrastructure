@@ -1,0 +1,66 @@
+# Argo CD Applications and their projects. Each project may only deploy its
+# own repo into its own namespace.
+
+projects:
+  agendaodonto:
+    namespace: argocd
+    description: Agenda Odonto (github.com/andreroggeri/agendaodonto)
+    sourceRepos:
+      - https://github.com/andreroggeri/agendaodonto.git
+      # Homelab-only manifests (argocd-apps/agendaodonto/).
+      - https://github.com/andreroggeri/infrastructure.git
+    destinations:
+      - server: https://kubernetes.default.svc
+        namespace: agendaodonto
+    # CreateNamespace=true below.
+    clusterResourceWhitelist:
+      - group: ""
+        kind: Namespace
+
+applications:
+  # Syncs deploy/ from main. A release is a merge to main: CI bumps
+  # image.tag in deploy/values.yaml. The generic chart's homelab settings are here.
+  # Needs the sealed secret agendaodonto-secrets (sealed-secrets-manifests).
+  agendaodonto:
+    namespace: argocd
+    project: agendaodonto
+    finalizers:
+      - resources-finalizer.argocd.argoproj.io
+    sources:
+      - repoURL: https://github.com/andreroggeri/agendaodonto.git
+        targetRevision: main
+        path: deploy
+        helm:
+          releaseName: agendaodonto
+          valuesObject:
+            ingress:
+              className: traefik
+              annotations:
+                # Only the Dentist gets through (tinyauth-agendaodonto whitelist).
+                traefik.ingress.kubernetes.io/router.middlewares: tinyauth-agendaodonto-forward-auth@kubernetescrd
+            postgres:
+              storageClass: longhorn
+              # Longhorn nightly backups to B2 (docs/backups.md).
+              inheritedLabels:
+                recurring-job.longhorn.io/source: enabled
+                recurring-job-group.longhorn.io/backup: enabled
+      - repoURL: https://github.com/andreroggeri/infrastructure.git
+        targetRevision: main
+        path: k3s/applications/argocd-apps/agendaodonto
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: agendaodonto
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      syncOptions:
+        - CreateNamespace=true
+      # The first sync fails until agendaodonto-secrets is unsealed (the
+      # migration hook can't start); without retry it stays failed until the
+      # next commit.
+      retry:
+        limit: 10
+        backoff:
+          duration: 30s
+          maxDuration: 5m

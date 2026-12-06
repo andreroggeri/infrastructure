@@ -1,0 +1,26 @@
+# Argo CD. Only used for apps whose chart lives in their own repo (agendaodonto,
+# see ../argocd-apps). Everything else stays on helmfile.
+#
+# UI: https://argocd.local.roggeri.com.br (behind tinyauth). Admin password:
+#   kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d
+
+configs:
+  params:
+    # TLS ends at Traefik.
+    server.insecure: true
+
+# Not needed: logins are the local admin, behind tinyauth.
+dex:
+  enabled: false
+notifications:
+  enabled: false
+applicationSet:
+  enabled: false
+
+server:
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hostname: argocd.local.roggeri.com.br
+    annotations:
+      traefik.ingress.kubernetes.io/router.middlewares: tinyauth-forward-auth@kubernetescrd

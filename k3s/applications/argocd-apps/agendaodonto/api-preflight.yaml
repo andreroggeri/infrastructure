@@ -1,0 +1,35 @@
+# The webapp calls api.agendaodonto.com cross-origin with cookies, so writes
+# start with a CORS preflight. Browsers never send cookies on it, and tinyauth
+# would redirect it to the login page, failing every write. Preflights skip
+# tinyauth here; Django's CORS middleware answers them without returning data.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: api-preflight
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`api.agendaodonto.com`) && Method(`OPTIONS`)
+      kind: Rule
+      # Above the chart Ingress's router for the same host.
+      priority: 1000
+      middlewares:
+        - name: strip-auth-headers
+      services:
+        - name: agendaodonto-web
+          port: 8000
+---
+# No tinyauth on this route, so drop any client-sent identity headers:
+# Django trusts Remote-Email.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-auth-headers
+spec:
+  headers:
+    customRequestHeaders:
+      Remote-User: ""
+      Remote-Email: ""
+      Remote-Name: ""
+      Remote-Groups: ""
