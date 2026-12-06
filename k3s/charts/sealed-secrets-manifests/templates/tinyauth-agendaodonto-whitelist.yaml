@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: tinyauth-agendaodonto-whitelist
+  namespace: tinyauth-agendaodonto
+spec:
+  encryptedData:
+    whitelist: AgBAsr7XBI5qRus7Pg83u/hhf29CaEAU9oNHOBW6a78QPTmO7thRCdwtgh76/MPL21ovgj1EL1ApqjBnKAM9Qy+xo+p1vd/tlsktC8fGzHhSUW+GDy9F+gSZe6+7KZliCj3OrfDcs8pR8v8BnBYWLALCnu4e6EjuJX2H6B1O9eazXyhSND8vvCfswnbW+mWoeorTZI9lVopm4rstqNk2fAk4eiEyz071kbsPt09yKjWoSo3knSTPdJme2Ni+Md7H0quZ2Cr4rk6NXSdgXdjTwFSoWVg6AMEU7KAhTUXLMljSLgKFQzUMWFxr1B9qkurx8EqtddBWU0MsOJMcuosTa6ZRAmiudm/lYNsicPlfXjTBYchm0nBhQx1X2zT4YIcjRCCJQvF91/sFY5fKKb8mRFtwpqQfBuPlXOJ0PDmzPdhHH82/qu9bV/8o3BKmGxPiwUb+eZbLGK6YEq61IUurl81gsgqj7Uka1QYVugB882yZfr7nS+iyzKIVmo0YDHMECd3+i6Xo5Uaro7eHhNem+W+wc1FsDLjhwobccvCUwjlHD/wdmCFLSs/pPSvsrKUbNMl8eWz2fSt7a22fmEQt45i4H9kZeKOC4xp/MwTy5nP3fHKTGa7JU9bCfG+k7VkJVw1fVFb28r8TUgHYlE6lwpOTm3gc/GU1qwCgSy4vhhFT9jHVyAn/LSBQlbnxqINmvPZg+VwRVww/ApBi9+IQ7U5vRI8j1DuBUPAjnXgVYlSiGiKF7j4/SkyD/InCRN/m
+  template:
+    metadata:
+      name: tinyauth-agendaodonto-whitelist
+      namespace: tinyauth-agendaodonto
