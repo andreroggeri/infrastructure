@@ -77,6 +77,8 @@ export const agendaodontoRootRecord = tunnelRecord("agendaodonto-cname-root", "a
 });
 export const agendaodontoApiRecord = tunnelRecord("agendaodonto-cname-api", "api.agendaodonto.com");
 export const agendaodontoAuthRecord = tunnelRecord("agendaodonto-cname-auth", "auth.agendaodonto.com");
+// Pocket ID for agendaodonto logins (k3s pocket-id-agendaodonto).
+export const agendaodontoIdRecord = tunnelRecord("agendaodonto-cname-id", "id.agendaodonto.com");
 // www is redirected to the apex by Traefik (k3s/applications/argocd-apps/agendaodonto).
 export const agendaodontoWwwRecord = tunnelRecord("agendaodonto-cname-www", "www.agendaodonto.com");
 

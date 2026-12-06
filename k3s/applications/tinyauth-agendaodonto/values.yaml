@@ -1,6 +1,7 @@
 # A second tinyauth, only for agendaodonto.com. Its session cookie is set on
 # the parent of appUrl (agendaodonto.com), so it covers the webapp and api.
-# Logins go to Pocket ID; only the emails in the whitelist get through.
+# Logins go to its own Pocket ID (pocket-id-agendaodonto, id.agendaodonto.com);
+# only the emails in the whitelist get through.
 #
 # Secrets (sealed-secrets-manifests):
 # - tinyauth-agendaodonto-pocket-id: client-secret of the Pocket ID OIDC client
@@ -36,10 +37,10 @@ tinyauth:
           name: tinyauth-agendaodonto-pocket-id
           key: client-secret
         scopes: openid email profile
-        # Pocket ID is public at its own hostname (pulumi/homelab/public-access.ts).
-        authUrl: https://id.local.roggeri.com.br/authorize
-        tokenUrl: https://id.local.roggeri.com.br/api/oidc/token
-        userInfoUrl: https://id.local.roggeri.com.br/api/oidc/userinfo
+        authUrl: https://id.agendaodonto.com/authorize
+        # Server-side calls stay in the cluster.
+        tokenUrl: http://pocket-id-agendaodonto.pocket-id-agendaodonto.svc.cluster.local:1411/api/oidc/token
+        userInfoUrl: http://pocket-id-agendaodonto.pocket-id-agendaodonto.svc.cluster.local:1411/api/oidc/userinfo
         redirectUrl: https://auth.agendaodonto.com/api/oauth/callback/pocketid
   oidc:
     clients: []

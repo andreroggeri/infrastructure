@@ -266,6 +266,16 @@ releases:
     needs:
       - longhorn-system/longhorn
 
+  - name: pocket-id-agendaodonto
+    namespace: pocket-id-agendaodonto
+    createNamespace: true
+    chart: ./charts/pocket-id
+    version: 0.1.0
+    values:
+      - ./applications/pocket-id-agendaodonto/values.yaml
+    needs:
+      - longhorn-system/longhorn
+
   - name: tinyauth-agendaodonto
     namespace: tinyauth-agendaodonto
     createNamespace: true
