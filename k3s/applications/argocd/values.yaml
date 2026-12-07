@@ -1,15 +1,31 @@
 # Argo CD. Only used for apps whose chart lives in their own repo (agendaodonto,
 # see ../argocd-apps). Everything else stays on helmfile.
 #
-# UI: https://argocd.local.roggeri.com.br (behind tinyauth). Admin password:
+# UI: https://argocd.local.roggeri.com.br (internal only). Login: "Log in via
+# Pocket ID" (client `argocd`, only group `argocd-admins` may use it). The local
+# admin stays as a fallback (port-forward, see the ingress below):
 #   kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d
 
 configs:
   params:
     # TLS ends at Traefik.
     server.insecure: true
+  cm:
+    url: https://argocd.local.roggeri.com.br
+    # Client secret: sealed secret argocd-oidc (needs label part-of: argocd).
+    oidc.config: |
+      name: Pocket ID
+      issuer: https://id.local.roggeri.com.br
+      clientID: argocd
+      clientSecret: $argocd-oidc:clientSecret
+      requestedScopes: ["openid", "profile", "email", "groups"]
+  rbac:
+    policy.default: ""
+    scopes: "[groups]"
+    policy.csv: |
+      g, argocd-admins, role:admin
 
-# Not needed: logins are the local admin, behind tinyauth.
+# Not needed: Argo CD talks to Pocket ID directly.
 dex:
   enabled: false
 notifications:
@@ -22,5 +38,53 @@ server:
     enabled: true
     ingressClassName: traefik
     hostname: argocd.local.roggeri.com.br
+    # No tinyauth: Argo CD's own Pocket ID login is the gate (one login, not two).
     annotations:
-      traefik.ingress.kubernetes.io/router.middlewares: tinyauth-forward-auth@kubernetescrd
+      traefik.ingress.kubernetes.io/router.middlewares: argocd-sso-redirect@kubernetescrd
+
+# Skip Argo's "Log in via Pocket ID" button:
+# - sso-redirect: a full load of /login (e.g. after "Log out") goes to /auth/login.
+# - sso-first-visit: a page load with no argocd.token cookie goes to /auth/login,
+#   since the UI switches to /login in the browser and Traefik never sees it.
+#   URLs with a query string are left alone (return_url would need encoding).
+# Side effect: "Log out" logs you straight back in while Pocket ID's session lasts.
+# The local admin form is only reachable through a port-forward:
+#   kubectl -n argocd port-forward svc/argocd-server 8080:80
+extraObjects:
+  - apiVersion: traefik.io/v1alpha1
+    kind: Middleware
+    metadata:
+      name: sso-redirect
+      namespace: argocd
+    spec:
+      redirectRegex:
+        regex: ^https?://([^/]+)/login(\?.*)?$
+        replacement: https://${1}/auth/login${2}
+  - apiVersion: traefik.io/v1alpha1
+    kind: Middleware
+    metadata:
+      name: sso-first-visit
+      namespace: argocd
+    spec:
+      redirectRegex:
+        regex: ^https?://([^/?]+)(/[^?]*)$
+        replacement: https://${1}/auth/login?return_url=https://${1}${2}
+  - apiVersion: traefik.io/v1alpha1
+    kind: IngressRoute
+    metadata:
+      name: sso-first-visit
+      namespace: argocd
+    spec:
+      entryPoints: [websecure]
+      routes:
+        - kind: Rule
+          match: >-
+            Host(`argocd.local.roggeri.com.br`)
+            && (Path(`/`) || PathPrefix(`/applications`) || PathPrefix(`/settings`) || PathPrefix(`/user-info`))
+            && !HeaderRegexp(`Cookie`, `(^|;\s*)argocd\.token=`)
+          priority: 1000
+          middlewares:
+            - name: sso-first-visit
+          services:
+            - name: argocd-server
+              port: 80
