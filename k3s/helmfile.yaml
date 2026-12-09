@@ -388,3 +388,12 @@ releases:
     needs:
       - immich/immich-extras
       - intel-gpu-plugin/intel-gpu-plugin
+
+  # llama.cpp / whisper.cpp on pharos (tainted, inference only).
+  - name: inference
+    namespace: inference
+    createNamespace: true
+    chart: ./charts/inference
+    version: 0.1.0
+    values:
+      - ./applications/inference/values.yaml

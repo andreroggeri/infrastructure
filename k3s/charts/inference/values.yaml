@@ -1,0 +1,29 @@
+ingress:
+  className: traefik
+  # <app>.<domain>; empty disables the Ingresses.
+  domain: ""
+  # Traefik middleware used by apps with forwardAuth: true.
+  forwardAuthMiddleware: tinyauth-forward-auth@kubernetescrd
+
+# Every app runs on pharos, the node that exists only for inference. It is
+# tainted, so the pods carry the matching toleration.
+node:
+  hostname: pharos
+  taintKey: roggeri.com.br/inference
+
+# Each app gets a Deployment, a Service named after the app and an Ingress.
+apps: {}
+#  llamacpp:
+#    image: ghcr.io/ggml-org/llama.cpp@sha256:...
+#    imagePullPolicy: IfNotPresent  # Never for images imported by hand
+#    command: [...]                  # optional, overrides the entrypoint
+#    args: [...]
+#    env: {KEY: value}
+#    port: 8080                      # container port
+#    hostPort: 8080                  # also opened on pharos's own IP
+#    healthPath: /health
+#    host: ai                        # Ingress host, defaults to the app name
+#    forwardAuth: true               # Pocket ID login (tinyauth) on the Ingress
+#    hostIPC: true
+#    hostPaths:
+#      - {hostPath: /home/ansible/llamacpp/models, mountPath: /models}

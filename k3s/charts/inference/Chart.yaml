@@ -1,0 +1,5 @@
+apiVersion: v2
+name: inference
+description: llama.cpp / whisper.cpp servers on pharos, one Deployment each
+type: application
+version: 0.1.0

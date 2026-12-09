@@ -1,0 +1,140 @@
+{{- range $name, $app := .Values.apps }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  replicas: {{ if hasKey $app "replicas" }}{{ $app.replicas }}{{ else }}1{{ end }}
+  # The hostPort and the GPU memory can't be shared with a second copy.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+        app.kubernetes.io/instance: {{ $.Release.Name }}
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: {{ $.Values.node.hostname }}
+      tolerations:
+        - key: {{ $.Values.node.taintKey }}
+          operator: Exists
+          effect: NoSchedule
+      {{- if $app.hostIPC }}
+      hostIPC: true
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: {{ $app.image | quote }}
+          imagePullPolicy: {{ $app.imagePullPolicy | default "IfNotPresent" }}
+          {{- with $app.command }}
+          command:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $app.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $app.env }}
+          env:
+            {{- range $k, $v := . }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          {{- end }}
+          # The AMD iGPU (/dev/kfd, /dev/dri) has no device plugin here, and
+          # llama.cpp and whisper.cpp share it, so the pods get host devices
+          # by running privileged. Acceptable on a node that runs nothing else.
+          securityContext:
+            privileged: true
+          ports:
+            - name: http
+              containerPort: {{ $app.port }}
+              {{- with $app.hostPort }}
+              hostPort: {{ . }}
+              {{- end }}
+          startupProbe:
+            httpGet:
+              path: {{ $app.healthPath | default "/" }}
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: {{ $app.healthPath | default "/" }}
+              port: http
+          livenessProbe:
+            httpGet:
+              path: {{ $app.healthPath | default "/" }}
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 6
+          {{- with $app.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            {{- range $i, $p := $app.hostPaths }}
+            - name: host-{{ $i }}
+              mountPath: {{ $p.mountPath }}
+            {{- end }}
+      volumes:
+        {{- range $i, $p := $app.hostPaths }}
+        - name: host-{{ $i }}
+          hostPath:
+            path: {{ $p.hostPath }}
+            type: Directory
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+  ports:
+    - name: http
+      port: {{ $app.port }}
+      targetPort: http
+{{- if $.Values.ingress.domain }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+  {{- if $app.forwardAuth }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: {{ $.Values.ingress.forwardAuthMiddleware }}
+  {{- end }}
+spec:
+  ingressClassName: {{ $.Values.ingress.className }}
+  rules:
+    - host: {{ $app.host | default $name }}.{{ $.Values.ingress.domain }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $name }}
+                port:
+                  name: http
+{{- end }}
+{{- end }}

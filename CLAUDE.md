@@ -73,6 +73,14 @@ make k3s    # run k3s.orchestration.site (cluster provisioning)
 
 Requires `poetry install` first. All secrets are pulled from 1Password at runtime via `community.general.onepassword` lookups — nothing sensitive is committed.
 
+## Pharos
+
+`pharos` (`ansible@192.168.15.5`, WireGuard `10.8.0.14`, Ryzen AI Max+ 395, 128 GB) is a k3s server that exists only to run llama.cpp / whisper.cpp. It carries the taint `roggeri.com.br/inference=true:NoSchedule` and label `roggeri.com.br/role=inference`; inference pods need the matching toleration + nodeSelector. Models live on its disk under `/home/ansible/llamacpp` and `/home/ansible/whisper.cpp` (mount via hostPath). It still runs some Docker apps (stash, scriberr, opencode-web) outside k3s — leave them alone.
+
+llama.cpp and whisper.cpp run as the `inference` release (`k3s/charts/inference`, `k3s/applications/inference/values.yaml`). They use hostPorts so `192.168.15.5:8080` (llama) and `:8082` (whisper) keep working, plus `ai.local.roggeri.com.br` (llama, behind Pocket ID via tinyauth, so browser-only) / `whisper.local.roggeri.com.br`. In-cluster clients use `http://llamacpp.inference.svc:8080`. The whisper image is built locally and imported into pharos's containerd (`imagePullPolicy: Never`); the values file has the rebuild steps. The old Docker containers are stopped with `restart=no`, kept for rollback.
+
+etcd quorum is home-only: servers are alexandria, ubuntu (opi-1) and pharos; `k3s-node-01` (OCI) is an agent.
+
 ## NAS
 
 The NAS (`alexandria`, `ansible@10.8.0.2`) no longer runs Docker Compose apps; everything moved to K3s in 2026-10. Apps that need its disks pin to it (`nodeName`/`nodeSelector` `kubernetes.io/hostname: alexandria`) and mount host paths, e.g. `/archive/media`, `/archive/torrents`, `/archive/data/immich`. Host-path data is backed up by the `restic` release (`k3s/applications/restic/values.yaml`), not Longhorn.
