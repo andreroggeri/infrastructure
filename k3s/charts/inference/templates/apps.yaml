@@ -103,6 +103,9 @@ metadata:
     app.kubernetes.io/name: {{ $name }}
     app.kubernetes.io/instance: {{ $.Release.Name }}
 spec:
+  {{- with $app.clusterIP }}
+  clusterIP: {{ . }}
+  {{- end }}
   selector:
     app.kubernetes.io/name: {{ $name }}
     app.kubernetes.io/instance: {{ $.Release.Name }}

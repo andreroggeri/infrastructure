@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: inference-api-users
+  namespace: inference
+spec:
+  encryptedData:
+    users: AgAO8LsRi2vZPy0zFg9i4lQba4LWlr70XEg6TbI5BAyltqx6ioDG1i/JsZG8eTW+Qn9EcKzPtdFIEwDd2k0K7Hggg6K+sd6hvDmqPrdffH4EHJTXse7VLJvX5uYXC1zX+42xUarkc2rYDmrtwTYuf/WG8vrGlP68trrzg45FrXCS/YKIN8CH1pQdycU7k21BsrrGjn73RcpEUrz6ql2jII+Jv3uBcATNcGvtO0bYVDefcwBomw0tSn263rlOxNye4PHqNxwLI2WW75TkDL545nSFFRdl4DvLGMDgxlQqbjoVYE6fuO/7YTD8dwxJ8m3YC1uk7mIH9WN4t4/AWfdlW7G+OW+40p0GXWd2zi1OOp0tPh15dg1ZEKF4cbspzQw3eszJHcnSk8YNAiCRAb5d7XLzHwREanYYCqrHjEmoMNN5se2nlxbhF2u5Jymh+0LXuvemBbBlq8zA6xL7z8M1SVoTiIAlkNIM8gJT+YnDvxFEn2HH1oXg3+uPcoAASjLw7BYRQyXxa9xUPr35MDIfYoEKotvZNB9oN20JgmES5htWV5ZvdQWv3iSh5W+m/Pe3WxHBNYkqucDUBGLUjw2KreZVUD4iORRRKCPlU4dFGFpPE21lEc+Rod7cnVPIOcOm2CWpqoxFOHnGPD6GnYrprPFk13froqLTgCNIYzYJvTAFnQ5TGbFjs2/f6TohT3iLMVOmlmqnHlhjRIqYBRjmfCql4dtxZzPEjEJdippv4ygxhRwn4NVi5AoglGENxWstuQO2ml7HeOR8Cn7Ind21WrfDjVdSd6NJ/+uQdWkyzgMRjZ0I8wZuGEJjpEoakDOMXKo/mJRt0W9lW/swm05KRbyFDHQUN5d6uCtK5xjQT1CTZa5ePVoDJf0wTBo=
+  template:
+    metadata:
+      name: inference-api-users
+      namespace: inference

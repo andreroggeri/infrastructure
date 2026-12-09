@@ -77,7 +77,13 @@ Requires `poetry install` first. All secrets are pulled from 1Password at runtim
 
 `pharos` (`ansible@192.168.15.5`, WireGuard `10.8.0.14`, Ryzen AI Max+ 395, 128 GB) is a k3s server that exists only to run llama.cpp / whisper.cpp. It carries the taint `roggeri.com.br/inference=true:NoSchedule` and label `roggeri.com.br/role=inference`; inference pods need the matching toleration + nodeSelector. Models live on its disk under `/home/ansible/llamacpp` and `/home/ansible/whisper.cpp` (mount via hostPath). It still runs some Docker apps (stash, scriberr, opencode-web) outside k3s — leave them alone.
 
-llama.cpp and whisper.cpp run as the `inference` release (`k3s/charts/inference`, `k3s/applications/inference/values.yaml`). They use hostPorts so `192.168.15.5:8080` (llama) and `:8082` (whisper) keep working, plus `ai.local.roggeri.com.br` (llama, behind Pocket ID via tinyauth, so browser-only) / `whisper.local.roggeri.com.br`. In-cluster clients use `http://llamacpp.inference.svc:8080`. The whisper image is built locally and imported into pharos's containerd (`imagePullPolicy: Never`); the values file has the rebuild steps. The old Docker containers are stopped with `restart=no`, kept for rollback.
+llama.cpp and whisper.cpp run as the `inference` release (`k3s/charts/inference`, `k3s/applications/inference/values.yaml`). There are no host ports (the old `192.168.15.5:8080` / `:8082` are closed). Ways in:
+- In-cluster apps: `http://llamacpp.inference.svc:8080`, `http://whisper.inference.svc:8080`.
+- Browsers: `ai.local.roggeri.com.br` (llama) / `whisper.local.roggeri.com.br`, behind Pocket ID via tinyauth.
+- Tools (scripts, opencode): `https://ai.local.roggeri.com.br/v1` with HTTP Basic auth, one login per tool (1Password: "AI API - <tool>"). Traefik checks these against the sealed secret `inference-api-users` on that host only (`templates/apiauth.yaml`), so they can't open any other app. Add a tool: append an htpasswd line to that secret and reseal. Don't use tinyauth local users for tools — those work on every tinyauth-protected app.
+- Docker on pharos (opencode-web): the llama Service's pinned ClusterIP `http://10.43.105.140:8080`.
+
+The whisper image is built locally and imported into pharos's containerd (`imagePullPolicy: Never`); the values file has the rebuild steps. The old Docker containers are stopped with `restart=no`, kept for rollback.
 
 etcd quorum is home-only: servers are alexandria, ubuntu (opi-1) and pharos; `k3s-node-01` (OCI) is an agent.
 

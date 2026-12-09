@@ -1,0 +1,44 @@
+{{- /*
+Scripts and tools can't do the Pocket ID login, so an app with apiAuth gets a
+second route on its host: requests that carry HTTP Basic credentials are
+checked against a per-tool htpasswd list instead of going to tinyauth. Those
+logins only exist on this route, so they can't open any other app.
+*/}}
+{{- range $name, $app := .Values.apps }}
+{{- if and $.Values.ingress.domain $app.apiAuth }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ $name }}-api-auth
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  basicAuth:
+    # Sealed secret with a `users` key, one htpasswd (bcrypt) line per tool.
+    secret: {{ $app.apiAuth.usersSecret }}
+    removeHeader: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ $name }}-api
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`{{ $app.host | default $name }}.{{ $.Values.ingress.domain }}`) && HeaderRegexp(`Authorization`, `^Basic `)
+      kind: Rule
+      # Above the Ingress's router (tinyauth) for the same host.
+      priority: 1000
+      middlewares:
+        - name: {{ $name }}-api-auth
+      services:
+        - name: {{ $name }}
+          port: {{ $app.port }}
+{{- end }}
+{{- end }}

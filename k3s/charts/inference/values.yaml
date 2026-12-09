@@ -24,6 +24,9 @@ apps: {}
 #    healthPath: /health
 #    host: ai                        # Ingress host, defaults to the app name
 #    forwardAuth: true               # Pocket ID login (tinyauth) on the Ingress
+#    clusterIP: 10.43.105.140        # pin the Service IP (for non-k3s clients on nodes)
+#    apiAuth:                        # Basic-auth logins for tools, this host only
+#      usersSecret: inference-api-users
 #    hostIPC: true
 #    hostPaths:
 #      - {hostPath: /home/ansible/llamacpp/models, mountPath: /models}

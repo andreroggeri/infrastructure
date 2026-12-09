@@ -1,6 +1,7 @@
-# Moved from Docker Compose on pharos (~/llamacpp, ~/whisper.cpp). Same images,
-# same model folders, same host ports, so clients on 192.168.15.5:8080 / :8082
-# keep working.
+# Moved from Docker Compose on pharos (~/llamacpp, ~/whisper.cpp), same images
+# and model folders. No host ports: the old 192.168.15.5:8080 / :8082 are
+# closed. In-cluster apps use the Services; everything else goes through the
+# Ingresses (Pocket ID for browsers, per-tool Basic logins for llama).
 ingress:
   domain: local.roggeri.com.br
 
@@ -9,10 +10,12 @@ apps:
   llamacpp:
     # ai.local.roggeri.com.br — OpenAI-compatible API (/v1) and the web UI.
     host: ai
-    # Pocket ID login (tinyauth), so the Ingress only works in a browser.
-    # API clients skip it: in-cluster via http://llamacpp.inference.svc:8080,
-    # on the LAN via 192.168.15.5:8080.
+    # Browsers log in with Pocket ID (tinyauth). Tools send HTTP Basic auth
+    # with their own login (1Password: "AI API - <tool>"), checked by Traefik
+    # on this host only. In-cluster apps use http://llamacpp.inference.svc:8080.
     forwardAuth: true
+    apiAuth:
+      usersSecret: inference-api-users
     # server-vulkan, pinned to the build that ran under Docker.
     image: ghcr.io/ggml-org/llama.cpp@sha256:ad33cc91a3d9b43b2dcc15beeab85801dfcba30520bd4666133aad5bc0f1cea3
     args: ["--models-dir", "/models", "--models-preset", "/models/models.ini", "--load-mode", "none"]
@@ -20,7 +23,8 @@ apps:
       LLAMA_ARG_HOST: 0.0.0.0
       LLAMA_ARG_PORT: "8080"
     port: 8080
-    hostPort: 8080
+    # Pinned: opencode-web (Docker on pharos, outside k3s) calls it directly.
+    clusterIP: 10.43.105.140
     healthPath: /health
     hostIPC: true
     hostPaths:
@@ -40,7 +44,8 @@ apps:
     command: ["whisper-server"]
     args: ["-m", "/opt/whisper.cpp/models/ggml-large-v3.bin", "--host", "0.0.0.0", "--port", "8080"]
     port: 8080
-    hostPort: 8082
+    # Pocket ID login (tinyauth). In-cluster: http://whisper.inference.svc:8080.
+    forwardAuth: true
     healthPath: /
     hostPaths:
       - hostPath: /home/ansible/whisper.cpp/models
