@@ -10,7 +10,7 @@ vpn_clients_static:
       route_oci_networks_through_vpn: true
       wg_listen_port: 51821
       wg_pod_cidr: 10.42.0.0/24
-      wg_direct_peer_host: opi-1
+      wg_direct_peer_hosts: [opi-1, pharos]
     office-pi:
       ansible_host: 192.168.15.137
       wg_private_ip: 10.8.0.7
@@ -27,7 +27,7 @@ vpn_clients_static:
       route_oci_networks_through_vpn: true
       wg_listen_port: 51821
       wg_pod_cidr: 10.42.1.0/24
-      wg_direct_peer_host: nas
+      wg_direct_peer_hosts: [nas, pharos]
 
 # TODO: Read from terraform
 #
@@ -51,6 +51,18 @@ vpn_clients_dynamic:
       wg_public_key: "{{ wg_gateway_public_key }}"
       route_home_network_through_vpn: true
       route_oci_networks_through_vpn: false
+    # Home LAN box (Ryzen AI Max+ 395) that only runs llama.cpp / whisper.cpp.
+    # Dynamic so it generates its own keypair; it talks to the other LAN nodes
+    # directly instead of hairpinning through the OCI relay.
+    pharos:
+      ansible_host: 192.168.15.5
+      wg_private_ip: 10.8.0.14
+      wg_public_key: "{{ wg_pharos_public_key }}"
+      route_home_network_through_vpn: false
+      route_oci_networks_through_vpn: true
+      wg_listen_port: 51821
+      wg_pod_cidr: 10.42.3.0/24
+      wg_direct_peer_hosts: [nas, opi-1]
 
 vpn_server:
   hosts:
@@ -62,12 +74,24 @@ k3s_cluster:
     server:
       hosts:
         10.8.0.2:
-        10.8.0.13:
         10.8.0.8:
-    agents:
+        # pharos — home box that runs llama.cpp / whisper.cpp. A server so etcd
+        # quorum lives on the home LAN; tainted so only inference pods land on it.
+        10.8.0.14:
+          extra_server_args: >-
+            --tls-san 10.8.0.2,10.8.0.8,10.8.0.14
+            --flannel-iface=wg0
+            --node-ip={{ ansible_host }}
+            --advertise-address={{ ansible_host }}
+            --node-label=roggeri.com.br/role=inference
+            --node-taint=roggeri.com.br/inference=true:NoSchedule
+    # Group must be named `agent`: that's what k3s.orchestration.site targets.
+    agent:
       hosts:
-        # TODO: Add agents
-        #
+        # k3s-node-01 (OCI). Demoted from server on 2026-12-07 so etcd quorum
+        # lives on the home LAN (alexandria, ubuntu, pharos).
+        10.8.0.13:
+          extra_agent_args: "--flannel-iface=wg0 --node-ip={{ ansible_host }}"
   vars:
     # Upgrade path from here to latest (v1.36.3+k3s1) must go one minor at a
     # time via `make k3s-upgrade` (not `make k3s`), checking cluster health
@@ -76,4 +100,4 @@ k3s_cluster:
     ansible_user: "{{ maintenance_user }}"
     token: "{{ k3s_token }}"
     api_endpoint: "{{ hostvars[groups['server'][0]]['ansible_host'] | default(groups['server'][0]) }}"
-    extra_server_args: "--tls-san 10.8.0.2,10.8.0.13,10.8.0.8 --flannel-iface=wg0 --node-ip={{ ansible_host }} --advertise-address={{ ansible_host }}"
+    extra_server_args: "--tls-san 10.8.0.2,10.8.0.8,10.8.0.14 --flannel-iface=wg0 --node-ip={{ ansible_host }} --advertise-address={{ ansible_host }}"

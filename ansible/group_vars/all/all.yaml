@@ -34,6 +34,7 @@ wg_opi_1_private_key: "{{ lookup('community.general.onepassword', 'Wireguard OPI
 wg_k3s_node_01_public_key: "{{ lookup('community.general.onepassword', 'Wireguard K3s Node 01 Keys', field='username', vault='Infrastructure') }}"
 wg_agendaodonto_public_key: "{{ lookup('community.general.onepassword', 'Wireguard Agendaodonto Keys', field='username', vault='Infrastructure') }}"
 wg_gateway_public_key: "{{ lookup('community.general.onepassword', 'Wireguard Gateway Keys', field='username', vault='Infrastructure') }}"
+wg_pharos_public_key: "{{ lookup('community.general.onepassword', 'Wireguard Pharos Keys', field='username', vault='Infrastructure') }}"
 
 wg_server_public_key: "{{ lookup('community.general.onepassword', 'Wireguard Server Keys', field='username', vault='Infrastructure') }}"
 wg_server_private_key: "{{ lookup('community.general.onepassword', 'Wireguard Server Keys', field='password', vault='Infrastructure') }}"

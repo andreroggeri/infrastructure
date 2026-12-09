@@ -26,12 +26,12 @@ AllowedIPs = 10.8.0.0/24{% if route_oci_networks_through_vpn %},10.0.0.0/28,10.0
 # (Use if you're behind a NAT, e.g. on a home network, and
 # want peers to be able to connect to you.)
 PersistentKeepalive = 25
-{% if wg_direct_peer_host is defined %}
+{% for peer in wg_direct_peer_hosts | default([]) %}
 
 [Peer]
-# {{ wg_direct_peer_host }} — direct LAN peer, bypasses relay
-PublicKey = {{ hostvars[wg_direct_peer_host]['wg_public_key'] }}
-Endpoint = {{ hostvars[wg_direct_peer_host]['ansible_host'] }}:{{ hostvars[wg_direct_peer_host]['wg_listen_port'] }}
-AllowedIPs = {{ hostvars[wg_direct_peer_host]['wg_private_ip'] }}/32,{{ hostvars[wg_direct_peer_host]['wg_pod_cidr'] }}
+# {{ peer }} — direct LAN peer, bypasses relay
+PublicKey = {{ hostvars[peer]['wg_public_key'] }}
+Endpoint = {{ hostvars[peer]['ansible_host'] }}:{{ hostvars[peer]['wg_listen_port'] }}
+AllowedIPs = {{ hostvars[peer]['wg_private_ip'] }}/32,{{ hostvars[peer]['wg_pod_cidr'] }}
 PersistentKeepalive = 25
-{% endif %}
+{% endfor %}
