@@ -3,15 +3,18 @@
 # worker and noVNC stay compatible on every rollout.
 server:
   image:
-    tag: dc6ddae
+    tag: bdc1bfd
 
 worker:
   image:
-    tag: dc6ddae
+    tag: bdc1bfd
 
 novnc:
   image:
     tag: dc6ddae
+
+# Off for now; set to 1 to run it again.
+replicas: 0
 
 imagePullSecrets:
   - name: registry-pull

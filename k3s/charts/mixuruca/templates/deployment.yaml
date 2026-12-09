@@ -5,7 +5,7 @@ metadata:
   labels:
     {{- include "mixuruca.labels" . | nindent 4 }}
 spec:
-  replicas: 1
+  replicas: {{ if hasKey .Values "replicas" }}{{ .Values.replicas }}{{ else }}1{{ end }}
   strategy:
     type: Recreate
   selector:
