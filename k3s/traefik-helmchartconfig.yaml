@@ -21,12 +21,29 @@ spec:
     nodeSelector:
       kubernetes.io/hostname: alexandria
     additionalArguments:
-      - "--log.level=DEBUG"
-      - "--accesslog=true"
       - "--certificatesresolvers.cloudflare.acme.storage=/data/acme.json"
       - "--certificatesresolvers.cloudflare.acme.dnschallenge=true"
       - "--certificatesresolvers.cloudflare.acme.dnschallenge.provider=cloudflare"
       - "--providers.kubernetescrd.allowExternalNameServices=true"
+    # JSON access logs, read by CrowdSec (k3s/applications/crowdsec).
+    logs:
+      general:
+        level: INFO
+      access:
+        enabled: true
+        format: json
+    # CrowdSec bouncer plugin. It asks CrowdSec's API whether a visitor IP is
+    # banned and answers 403 if so.
+    experimental:
+      plugins:
+        crowdsec-bouncer:
+          moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+          version: v1.4.4
+    # API key the bouncer uses to talk to CrowdSec (sealed in sealed-secrets-manifests).
+    volumes:
+      - name: crowdsec-bouncer-key
+        mountPath: /etc/crowdsec-bouncer
+        type: secret
     env:
       - name: CF_DNS_API_TOKEN
         valueFrom:
@@ -42,7 +59,15 @@ spec:
           middlewares:
             - kube-system-redirect-to-https@kubernetescrd
       websecure:
+        # Public traffic arrives from the cloudflared pods (10.42.x.x). Trusting
+        # them keeps the visitor IP in X-Forwarded-For, so access logs (and
+        # CrowdSec) see the real IP instead of cloudflared's.
+        forwardedHeaders:
+          trustedIPs:
+            - 10.42.0.0/16
         http:
+          middlewares:
+            - kube-system-crowdsec-bouncer@kubernetescrd
           tls:
             enabled: true
             certResolver: cloudflare
@@ -60,3 +85,30 @@ spec:
       storageClass: longhorn
       size: 500Mi
       path: /data
+    extraObjects:
+      - apiVersion: traefik.io/v1alpha1
+        kind: Middleware
+        metadata:
+          name: crowdsec-bouncer
+          namespace: kube-system
+        spec:
+          plugin:
+            crowdsec-bouncer:
+              enabled: true
+              # Keep a local copy of the ban list, refreshed every 60s,
+              # instead of asking CrowdSec on every request.
+              crowdsecMode: stream
+              crowdsecLapiScheme: http
+              crowdsecLapiHost: crowdsec-service.crowdsec.svc.cluster.local:8080
+              crowdsecLapiKeyFile: /etc/crowdsec-bouncer/key
+              # Behind the tunnel the visitor IP is in Cloudflare's header.
+              forwardedHeadersCustomName: Cf-Connecting-Ip
+              forwardedHeadersTrustedIPs:
+                - 10.42.0.0/16
+              # Home and cluster traffic is never checked.
+              clientTrustedIPs:
+                - 10.0.0.0/8
+                - 192.168.0.0/16
+                - 172.16.0.0/12
+              # If CrowdSec is down, let traffic through instead of blocking everything.
+              updateMaxFailure: -1

@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: crowdsec-bouncer-key
+  namespace: kube-system
+spec:
+  encryptedData:
+    key: AgBzPUkwRJN9+ChuHk39lfDq6YaLIsBqHS/l3gCpGiljtc8pzePCTPbrgeTCJ9x8mpjui1MEA/uyV/xOWqHO7piD8zeWi4lg/pBkncHXQmeC9hrIG7RD4ddynTlVgehAUYm0FyOoFO8sFPh/axgBupI52d2tT3nLUREOOP7V9dAQH8RVoDIshPs6gTCG1c6SGI/SFuK0+4W8DZeZ0OcAwxg7CfFqEWCONkoW/nIGiYe5l7SdbctHz2VB/FPscvuG1Nqn3SuCQZX1XhwkmIHMg6NCAflxqAxzAoRxClHVwY+oIEER5Is+cLG8HRnOJ2qhw+ZUMLMdzBITffClaV6SQ1tp1mlLDlYpy5b/jJ36wTjtEjLj6FXKQS1ASdT1sjBXdz8ROJSBXcUfPl++VP5z53jLEeFdUxvR0TxirKxIyUKYqLknMiERWlussxgvwHvJDY2LM/qVDQCQtxvlu13p8xk0RiheRioIppPYyWUiOwu3uU9e8YjQEe2p1Rd03kfOwbS894vLi5GZU5MAjQoa6JqiqD1J7+xU6W8PebVfOnZUpjLTOctkscjblqlD92BDizC3W9nm7AEPq+6WBe/TDdrRuwxAX4KBOGlwYSdyWz/qfxSeMi/Hlv4VVNRfKP7aawfAb8X32Qe7FDg8XUk7A4PCSrGop79ERQFYxRqXeaacJQrraNedDzuE+Bk/kagVT3basnGyVhexkqddvAOwkQzQ/qOv058D7eAmcngfq3wc+ncvIhKxKPEX2Z0lZisua1QezzloffE8HOTKWTsMTCgc
+  template:
+    metadata:
+      name: crowdsec-bouncer-key
+      namespace: kube-system

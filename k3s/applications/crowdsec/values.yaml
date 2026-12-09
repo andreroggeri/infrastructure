@@ -1,0 +1,53 @@
+# CrowdSec: reads Traefik's access logs, bans abusive IPs.
+# Bans are enforced by the Traefik bouncer plugin (see traefik-helmchartconfig.yaml),
+# which reads the visitor IP from Cloudflare's Cf-Connecting-Ip header, since all
+# public traffic arrives through the Cloudflare tunnel.
+container_runtime: containerd
+
+lapi:
+  env:
+    # Pre-registers the Traefik bouncer with the key Traefik also mounts.
+    - name: BOUNCER_KEY_traefik
+      valueFrom:
+        secretKeyRef:
+          name: crowdsec-bouncer-key
+          key: BOUNCER_KEY_traefik
+    # Links this install to the CrowdSec Console (app.crowdsec.net).
+    - name: ENROLL_KEY
+      valueFrom:
+        secretKeyRef:
+          name: crowdsec-enroll
+          key: ENROLL_KEY
+    - name: ENROLL_INSTANCE_NAME
+      value: homelab
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+  persistentVolume:
+    data:
+      storageClassName: longhorn
+      size: 500Mi
+    config:
+      storageClassName: longhorn
+      size: 100Mi
+
+agent:
+  # Traefik only runs on alexandria, so the log reader only needs to run there.
+  nodeSelector:
+    kubernetes.io/hostname: alexandria
+  acquisition:
+    - namespace: kube-system
+      podName: traefik-*
+      program: traefik
+  env:
+    - name: COLLECTIONS
+      value: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/whitelist-good-actors"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 250Mi

@@ -27,6 +27,8 @@ repositories:
     url: https://helm.tinyauth.app
   - name: argo
     url: https://argoproj.github.io/argo-helm
+  - name: crowdsec
+    url: https://crowdsecurity.github.io/helm-charts
 
 releases:
   - name: sealed-secrets-manifests
@@ -397,3 +399,14 @@ releases:
     version: 0.1.0
     values:
       - ./applications/inference/values.yaml
+
+  - name: crowdsec
+    namespace: crowdsec
+    createNamespace: true
+    chart: crowdsec/crowdsec
+    version: 0.24.3
+    values:
+      - ./applications/crowdsec/values.yaml
+    needs:
+      - longhorn-system/longhorn
+      - kube-system/sealed-secrets-manifests

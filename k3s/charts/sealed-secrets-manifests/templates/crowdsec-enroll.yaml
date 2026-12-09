@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: crowdsec-enroll
+  namespace: crowdsec
+spec:
+  encryptedData:
+    ENROLL_KEY: AgBFS8GiAROXMsdH0fjt//ocfduRY9xZPMn2xxlXkXeTh8eQLEVqYKh56KSVr1yF/1pcd4Y7Dg9j2V0FlFkIE4iLsJ9Ix1sutT07La5xWvdaVC0Wbj+E/WZStnxSz4cpiusLUw5jzyW9jKds+CN7/xuE5h3h2f+nU7Nzgocpnx78j1W/oDhqSTjGEsD1kDO37fSwS46u37zssBG3ypOL+ChSBj0urRy/S+oxhN0qVd00ezG2FRoA5fZsmNWSKWykmMW6p5P884gboTlPAdk5BzswnB0WCZJvtVeO9oJxVR8zkc0W8xixJzIFqZ6+2y6GSOo8br8xqZDX6zqsdvV/DhYR2gVu+KEvXFIXvM2iQ9qdol6oO+MzUHDycnUzkgM4+m3md14Po1cbyn2ZDpP4uk7jFndMEZWeDUU8Uen+z2vqSq3UdOdambydLh0LAlN2QwtGQaTcZpsfks+XEsM1nI9fHfYXgYWmFdSY5rdlsMl26r/Q+AYM0+zTbgi6IkODcSaxINnqfymOKCEPQii05X44m0W9n9NFO8JsggtPeBQ7ap9LeBJqD9tKyZbuYUeb09yGO3g1ghJC8EdsOKJj4rr4sgVnGMLfctf+SYcAupCN6XYcVXcphxAHUFM5Y1lkjPeHjs89DzoIL8wX9XfExfNn8ARAC9zKqLgvixeM9SDTjDpgO9zaQGyTgJjkH1GNOdqVXwuUd5ArKbAnPFAuTW89WAJ410yFFWAp
+  template:
+    metadata:
+      name: crowdsec-enroll
+      namespace: crowdsec
