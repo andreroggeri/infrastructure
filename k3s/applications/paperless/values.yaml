@@ -52,9 +52,10 @@ env:
     value: "false"
   - name: PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS
     value: "false"
-  # AI features use the local llama.cpp server, which is on a private
-  # address; paperless blocks those by default. Not settable in the UI.
-  # The rest of the AI config is set in the UI (Settings → Configuration).
+  # AI features use the in-cluster llama.cpp server
+  # (http://llamacpp.inference.svc:8080/v1), a private address that paperless
+  # blocks by default. Not settable in the UI. The rest of the AI config,
+  # endpoint included, is set in the UI (Settings → Configuration).
   - name: PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS
     value: "true"
   - name: PAPERLESS_SECRET_KEY
