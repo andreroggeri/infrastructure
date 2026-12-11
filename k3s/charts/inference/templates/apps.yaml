@@ -22,6 +22,9 @@ spec:
         app.kubernetes.io/name: {{ $name }}
         app.kubernetes.io/instance: {{ $.Release.Name }}
     spec:
+      # No Docker-style <SERVICE>_PORT variables: they can collide with an
+      # engine's own settings (halogen read HALOGEN_PORT as its engine port).
+      enableServiceLinks: false
       nodeSelector:
         kubernetes.io/hostname: {{ $.Values.node.hostname }}
       tolerations:
@@ -55,6 +58,11 @@ spec:
           # by running privileged. Acceptable on a node that runs nothing else.
           securityContext:
             privileged: true
+            {{- if hasKey $app "runAsUser" }}
+            # Images that default to a non-root user can't raise their own
+            # memlock limit, even privileged.
+            runAsUser: {{ $app.runAsUser }}
+            {{- end }}
           ports:
             - name: http
               containerPort: {{ $app.port }}
@@ -66,11 +74,14 @@ spec:
               path: {{ $app.healthPath | default "/" }}
               port: http
             periodSeconds: 10
+            # The 1 s default is too tight while a big model pages in.
+            timeoutSeconds: 5
             failureThreshold: 60
           readinessProbe:
             httpGet:
               path: {{ $app.healthPath | default "/" }}
               port: http
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: {{ $app.healthPath | default "/" }}

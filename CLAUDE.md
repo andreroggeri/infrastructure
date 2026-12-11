@@ -83,7 +83,15 @@ llama.cpp and whisper.cpp run as the `inference` release (`k3s/charts/inference`
 - Tools (scripts, opencode): `https://ai.local.roggeri.com.br/v1` with HTTP Basic auth, one login per tool (1Password: "AI API - <tool>"). Traefik checks these against the sealed secret `inference-api-users` on that host only (`templates/apiauth.yaml`), so they can't open any other app. Add a tool: append an htpasswd line to that secret and reseal. Don't use tinyauth local users for tools — those work on every tinyauth-protected app.
 - Docker on pharos (opencode-web): the llama Service's pinned ClusterIP `http://10.43.105.140:8080`.
 
-The whisper image is built locally and imported into pharos's containerd (`imagePullPolicy: Never`); the values file has the rebuild steps. The old Docker containers are stopped with `restart=no`, kept for rollback.
+The llama.cpp router's model list and per-model settings are in `/home/ansible/llamacpp/models/models.ini` on pharos's disk (not in this repo; back it up before editing). MTP draft models live in `/home/ansible/llamacpp/drafts` (mounted at `/drafts`, outside the router's scan dir). gemma-4-26B-A4B uses Unsloth's Q8_0 MTP draft since 2026-12-11: +44% decode, photos unaffected.
+
+llama.cpp and whisper.cpp both use Vulkan (official `server-vulkan` / `main-vulkan` images, pinned by digest); a benchmark on pharos had Vulkan beat ROCm. pharos runs Ubuntu's HWE kernel (7.0); the old locally built ROCm 6.4 whisper image segfaulted on it.
+
+`gufo` (MIT, ROCm, Strix-Halo-only) in the same release serves Qwen4-35B-A3B from Unsloth's UD-Q4_K_XL GGUF + DFlash2 draft in `/home/ansible/gufo/qwen4`, on `gufo.local.roggeri.com.br` / `http://gufo.inference.svc:8080` (model `qwen4-35b-a3b`). pombo, coruja and paperless (chat only; its embeddings stay on llama.cpp) use it since 2026-12-11. Same-request benchmark: ~3,070 tok/s prompt reading at 31k (llama.cpp ~890), 100–118 tok/s writing; on real paperless photos every fact was right. ~33 GiB of GPU memory, nothing mlocked; one session (requests queue). Gotchas: options go after `llm` (`gufo serve llm --host ...`), it runs as root to raise memlock, `/ready` is its readiness path. llama.cpp runs with `--models-memory-margin 12288`: it sees gufo's memory and unloads its least recently used models before overfilling pharos (tested with Qwen4 Q8 next to gufo).
+
+Tried and dropped (2026-12): halogen (closed source; ~30 GiB locked froze pharos next to llama.cpp; its 4-bit Qwen4 misread facts on photos), Lemonade (auto-sized context to 1,536 tokens; Gufo/Halogen backends need Docker inside the pod; counts models, not GB), lemonnetes (alpha, no Gufo/MTP/hostPath).
+
+Pods on pharos have no DNS: kube-dns is patched to `internalTrafficPolicy: Local` (by hand, 2026-05-24) and CoreDNS can't run on the tainted node. Download things on the host (Docker) instead of in pods.
 
 etcd quorum is home-only: servers are alexandria, ubuntu (opi-1) and pharos; `k3s-node-01` (OCI) is an agent.
 
