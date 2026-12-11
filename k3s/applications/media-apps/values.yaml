@@ -58,7 +58,7 @@ apps:
       - hostPath: /archive/media
         mountPath: /data/media
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:2.6.5
+    image: lscr.io/linuxserver/prowlarr:2.7.0
     port: 9696
     # Sonarr and Radarr reach the indexer feeds at http://prowlarr:9696.
     forwardAuth: true
