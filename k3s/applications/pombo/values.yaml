@@ -13,10 +13,11 @@ superlogica:
   secret:
     name: pombo-secrets
 
-# Gemma on the llama.cpp router; groups photos into documents.
+# Qwen4 on gufo (inference release); groups photos into documents and reads
+# chair bookings. Was gemma-4-26B on llama.cpp: same answers on our tests, 2-3x faster.
 llm:
-  url: http://llamacpp.inference.svc:8080/v1
-  model: gemma-4-26B-A4B-it-UD-Q4_K_M
+  url: http://gufo.inference.svc:8080/v1
+  model: qwen4-35b-a3b
 
 # Crops photos to the page before filing. Pin the sha- tag CI publishes.
 tesourinha:

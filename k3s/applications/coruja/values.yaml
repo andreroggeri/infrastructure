@@ -10,10 +10,11 @@ secretName: coruja-secrets
 
 notifyUrl: http://pombo.pombo.svc:8080/notify
 
-# Gemma on the llama.cpp router, same model pombo uses.
+# Qwen4 on gufo, same model pombo uses. On real paperless photos it got
+# every fact right (date, names, places).
 llm:
-  url: http://llamacpp.inference.svc:8080/v1
-  model: gemma-4-26B-A4B-it-UD-Q4_K_M
+  url: http://gufo.inference.svc:8080/v1
+  model: qwen4-35b-a3b
 
 resources:
   requests:
