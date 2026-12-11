@@ -48,7 +48,7 @@ resources:
 # (templates/sonarr-cleanup.yaml). Needs the sonarr-api sealed secret.
 sonarrCleanup:
   enabled: false
-  image: python:3.13-alpine
+  image: python:3.15-alpine
   schedule: "0 5 * * 0"
   minAgeDays: 30
 
@@ -57,7 +57,7 @@ sonarrCleanup:
 # secrets.
 trialShows:
   enabled: false
-  image: python:3.13-alpine
+  image: python:3.15-alpine
   schedule: "15 * * * *"
   plexUrl: http://plex.plex.svc:32400
   plexTvSection: 2
