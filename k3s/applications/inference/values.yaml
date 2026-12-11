@@ -18,11 +18,13 @@ apps:
       usersSecret: inference-api-users
     # server-vulkan, pinned to the build that ran under Docker.
     image: ghcr.io/ggml-org/llama.cpp@sha256:ad33cc91a3d9b43b2dcc15beeab85801dfcba30520bd4666133aad5bc0f1cea3
-    # --models-memory-margin: keep 12 GiB of GPU memory free, unloading the
+    # --models-memory-margin: keep 24 GiB of GPU memory free, unloading the
     # least recently used models before a new one would not fit. llama.cpp
-    # sees other engines' GPU memory (gufo), so it can't overfill pharos.
+    # sees other engines' GPU memory (gufo's ~36 GiB) but not plain RAM, so
+    # the margin also covers gufo's 12 GiB prompt cache, whisper and the OS
+    # (GTT is sized to 128 GiB, slightly above pharos's 124 GiB of RAM).
     args: ["--models-dir", "/models", "--models-preset", "/models/models.ini", "--load-mode", "none",
-           "--models-memory-margin", "12288"]
+           "--models-memory-margin", "24576"]
     env:
       LLAMA_ARG_HOST: 0.0.0.0
       LLAMA_ARG_PORT: "8080"
@@ -63,21 +65,22 @@ apps:
     image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0
     # Its image runs as a non-root user, which can't raise memlock.
     runAsUser: 0
-    # gufo wants unlimited memlock, raised here; the cache is capped so it leaves room
-    # for llama.cpp (default: half of free RAM, up to 32 GiB).
+    # gufo wants unlimited memlock, raised here. 4 sessions of 64k context so
+    # the apps (and agents) run in parallel instead of queueing; the prompt
+    # cache (12 GiB, default up to 32) keeps agent prefixes warm.
     command: ["sh", "-c"]
     args:
       - >-
         ulimit -l unlimited &&
         exec gufo serve llm --host 0.0.0.0 --port 8080
-        --cache-ram-bytes 4294967296
+        --cache-ram-bytes 12884901888
         --model /models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
         --served-model-name qwen4-35b-a3b
         --mmproj /models/mmproj-BF16.gguf
         --speculative dflash2
         --dflash-model /models/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf
-        --context 131072
-        --sessions 1
+        --context 65536
+        --sessions 4
     port: 8080
     healthPath: /ready
     hostIPC: true
