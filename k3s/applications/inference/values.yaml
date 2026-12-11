@@ -82,6 +82,8 @@ apps:
         --context 65536
         --sessions 4
     port: 8080
+    # Pinned: opencode-web (Docker on pharos, outside k3s) calls it directly.
+    clusterIP: 10.43.163.52
     healthPath: /ready
     hostIPC: true
     forwardAuth: true

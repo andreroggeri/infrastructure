@@ -81,7 +81,8 @@ llama.cpp and whisper.cpp run as the `inference` release (`k3s/charts/inference`
 - In-cluster apps: `http://llamacpp.inference.svc:8080`, `http://whisper.inference.svc:8080`.
 - Browsers: `ai.local.roggeri.com.br` (llama) / `whisper.local.roggeri.com.br`, behind Pocket ID via tinyauth.
 - Tools (scripts, opencode): `https://ai.local.roggeri.com.br/v1` with HTTP Basic auth, one login per tool (1Password: "AI API - <tool>"). Traefik checks these against the sealed secret `inference-api-users` on that host only (`templates/apiauth.yaml`), so they can't open any other app. Add a tool: append an htpasswd line to that secret and reseal. Don't use tinyauth local users for tools — those work on every tinyauth-protected app.
-- Docker on pharos (opencode-web): the llama Service's pinned ClusterIP `http://10.43.105.140:8080`.
+- Docker on pharos (opencode-web): gufo's pinned ClusterIP `http://10.43.163.52:8080` (config in `/home/andre/aquarium-27b/opencode.json`). llama's Service IP stays pinned too (`10.43.105.140`).
+- llama.cpp holds no Qwen models any more (deleted 2026-12-11, along with gpt-oss-120b); Qwen4 is served only by gufo.
 
 The llama.cpp router's model list and per-model settings are in `/home/ansible/llamacpp/models/models.ini` on pharos's disk (not in this repo; back it up before editing). MTP draft models live in `/home/ansible/llamacpp/drafts` (mounted at `/drafts`, outside the router's scan dir). gemma-4-26B-A4B uses Unsloth's Q8_0 MTP draft since 2026-12-11: +44% decode, photos unaffected.
 
