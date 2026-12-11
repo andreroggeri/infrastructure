@@ -65,9 +65,10 @@ apps:
     image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0
     # Its image runs as a non-root user, which can't raise memlock.
     runAsUser: 0
-    # gufo wants unlimited memlock, raised here. 4 sessions of 64k context so
-    # the apps (and agents) run in parallel instead of queueing; the prompt
-    # cache (12 GiB, default up to 32) keeps agent prefixes warm.
+    # gufo wants unlimited memlock, raised here. 3 sessions of 256k (Qwen4's
+    # native context, enough for coding agents) so the apps and agents run in
+    # parallel instead of queueing; the prompt cache (12 GiB, default up to
+    # 32) keeps agent prefixes warm.
     command: ["sh", "-c"]
     args:
       - >-
@@ -79,8 +80,8 @@ apps:
         --mmproj /models/mmproj-BF16.gguf
         --speculative dflash2
         --dflash-model /models/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf
-        --context 65536
-        --sessions 4
+        --context 262144
+        --sessions 3
     port: 8080
     # Pinned: opencode-web (Docker on pharos, outside k3s) calls it directly.
     clusterIP: 10.43.163.52
