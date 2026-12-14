@@ -85,6 +85,8 @@ apps:
     port: 8080
     # Pinned: opencode-web (Docker on pharos, outside k3s) calls it directly.
     clusterIP: 10.43.163.52
+    # ~36 GiB; waits until that (plus slack) is free, e.g. after gufo-flash stops.
+    waitForMemoryGiB: 44
     healthPath: /ready
     hostIPC: true
     forwardAuth: true
@@ -92,4 +94,39 @@ apps:
       usersSecret: inference-api-users
     hostPaths:
       - hostPath: /home/ansible/gufo/qwen4
+        mountPath: /models
+
+  # Qwen3.8 Flash-Next (125B-A6B + 51B n-gram table) on gufo, for long agent
+  # tasks. ~94 GiB, so it can't run beside Qwen4: it's OFF by default and
+  # swapped with `gufo` by utils/pharos-llm-mode.sh. Files in
+  # /home/ansible/gufo/flash-next (unsloth UD-Q4_K_XL + DFlash2 + vision).
+  # Weights license: Qwen Community License 1.0.
+  gufo-flash:
+    replicas: 0
+    host: gufo-flash
+    image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0
+    runAsUser: 0
+    command: ["sh", "-c"]
+    args:
+      - >-
+        ulimit -l unlimited &&
+        exec gufo serve llm --host 0.0.0.0 --port 8080
+        --cache-ram-bytes 4294967296
+        --model /models/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+        --served-model-name qwen3.8-flash-next
+        --mmproj /models/mmproj-BF16.gguf
+        --speculative dflash2
+        --dflash-model /models/Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf
+        --context 262144
+        --sessions 1
+    port: 8080
+    # Needs ~94 GiB; never starts while Qwen4 (gufo) still holds its memory.
+    waitForMemoryGiB: 100
+    healthPath: /ready
+    hostIPC: true
+    forwardAuth: true
+    apiAuth:
+      usersSecret: inference-api-users
+    hostPaths:
+      - hostPath: /home/ansible/gufo/flash-next
         mountPath: /models

@@ -34,6 +34,25 @@ spec:
       {{- if $app.hostIPC }}
       hostIPC: true
       {{- end }}
+      {{- with $app.waitForMemoryGiB }}
+      # Memory guard: don't start loading until pharos has this much RAM
+      # available (host /proc/meminfo), so a swap between big models can't
+      # briefly hold both and freeze the node.
+      initContainers:
+        - name: wait-for-memory
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              need=$(( {{ . }} * 1048576 ))
+              while :; do
+                avail=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
+                [ "$avail" -ge "$need" ] && break
+                echo "waiting: $((avail / 1048576)) GiB available, need {{ . }} GiB"
+                sleep 10
+              done
+              echo "ok: $((avail / 1048576)) GiB available"
+      {{- end }}
       containers:
         - name: {{ $name }}
           image: {{ $app.image | quote }}
