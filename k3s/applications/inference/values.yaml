@@ -97,7 +97,7 @@ apps:
         mountPath: /models
 
   # Qwen3.8 Flash-Next (125B-A6B + 51B n-gram table) on gufo, for long agent
-  # tasks. ~94 GiB, so it can't run beside Qwen4: it's OFF by default and
+  # tasks. ~98 GiB (3 x 256k), so it can't run beside Qwen4: it's OFF by default and
   # swapped with `gufo` by utils/pharos-llm-mode.sh. Files in
   # /home/ansible/gufo/flash-next (unsloth UD-Q4_K_XL + DFlash2 + vision).
   # Weights license: Qwen Community License 1.0.
@@ -118,10 +118,11 @@ apps:
         --speculative dflash2
         --dflash-model /models/Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf
         --context 262144
-        --sessions 1
+        --sessions 3
     port: 8080
-    # Needs ~94 GiB; never starts while Qwen4 (gufo) still holds its memory.
-    waitForMemoryGiB: 100
+    # Needs ~98 GiB (3 sessions x 256k; each extra session measured ~3 GiB);
+    # never starts while Qwen4 (gufo) still holds its memory.
+    waitForMemoryGiB: 107
     healthPath: /ready
     hostIPC: true
     forwardAuth: true
