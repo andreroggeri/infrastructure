@@ -23,8 +23,12 @@ apps:
     # sees other engines' GPU memory (gufo's ~36 GiB) but not plain RAM, so
     # the margin also covers gufo's 12 GiB prompt cache, whisper and the OS
     # (GTT is sized to 128 GiB, slightly above pharos's 124 GiB of RAM).
+    # --models-max 1: one model loaded at a time. Several loads starting
+    # together all pass the margin check against the same free memory and can
+    # overshoot (on 2026-12-18 that, plus gufo starting, froze pharos and the
+    # OOM killer took 7 llama-server processes).
     args: ["--models-dir", "/models", "--models-preset", "/models/models.ini", "--load-mode", "none",
-           "--models-memory-margin", "24576"]
+           "--models-memory-margin", "24576", "--models-max", "1"]
     env:
       LLAMA_ARG_HOST: 0.0.0.0
       LLAMA_ARG_PORT: "8080"
