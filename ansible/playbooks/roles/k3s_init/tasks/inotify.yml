@@ -1,0 +1,15 @@
+---
+# Many pods watch files with inotify. The kernel default of 128 instances per
+# user ran out on opi-1 (2026-12-19) and crashed the CrowdSec LAPI with
+# "too many open files".
+- name: Raise inotify limits
+  sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-inotify.conf
+    sysctl_set: yes
+    state: present
+    reload: yes
+  loop:
+    - { name: fs.inotify.max_user_instances, value: "1024" }
+    - { name: fs.inotify.max_user_watches, value: "524288" }
