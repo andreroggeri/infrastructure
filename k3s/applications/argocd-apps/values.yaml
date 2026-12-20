@@ -44,6 +44,12 @@ applications:
               inheritedLabels:
                 recurring-job.longhorn.io/source: enabled
                 recurring-job-group.longhorn.io/backup: enabled
+            # Insurance card photos. Bucket and key "agendaodonto-card-photos"
+            # are made by hand with the garage CLI; the key is in
+            # agendaodonto-secrets. Plain HTTP on purpose: the traffic stays on
+            # the pod network, and the HTTPS ingress would only add a hop.
+            cardPhotos:
+              endpoint: http://garage.garage.svc.cluster.local:3900
       - repoURL: https://github.com/andreroggeri/infrastructure.git
         targetRevision: main
         path: k3s/applications/argocd-apps/agendaodonto
