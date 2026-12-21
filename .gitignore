@@ -29,3 +29,7 @@ config-backup-*.xml
 
 # macOS junk
 .DS_Store
+
+# Local pre-upgrade copies of app data (may hold secrets)
+backups-local/
+

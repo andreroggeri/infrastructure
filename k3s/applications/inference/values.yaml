@@ -16,8 +16,8 @@ apps:
     forwardAuth: true
     apiAuth:
       usersSecret: inference-api-users
-    # server-vulkan, pinned to the build that ran under Docker.
-    image: ghcr.io/ggml-org/llama.cpp@sha256:ad33cc91a3d9b43b2dcc15beeab85801dfcba30520bd4666133aad5bc0f1cea3
+    # server-vulkan, pinned by digest (bumped 2026-12-21).
+    image: ghcr.io/ggml-org/llama.cpp@sha256:53f16bfc104bf75dbb5744b585b934e52a5cd084662b175a6d616f692a42c245
     # --models-memory-margin: keep 24 GiB of GPU memory free, unloading the
     # least recently used models before a new one would not fit. llama.cpp
     # sees other engines' GPU memory (gufo's ~36 GiB) but not plain RAM, so
@@ -47,7 +47,7 @@ apps:
   whisper:
     # Official whisper.cpp Vulkan build (main-vulkan), pinned. Replaced the
     # locally built ROCm 6.4 image, which segfaults on kernel 7.0.
-    image: ghcr.io/ggml-org/whisper.cpp@sha256:bf27cd33e668c7c19ff0a5765cad041d9497b48547cdca49ea022e2d9f382141
+    image: ghcr.io/ggml-org/whisper.cpp@sha256:42e4f8e71c56040f54ee91b207ea2bdc46289f17a9543604c9a6f35ed3a18c4d
     command: ["whisper-server"]
     args: ["-m", "/opt/whisper.cpp/models/ggml-large-v3.bin", "--host", "0.0.0.0", "--port", "8080"]
     port: 8080
@@ -66,7 +66,7 @@ apps:
   # from Unsloth's UD-Q4_K_XL GGUF in /home/ansible/gufo/qwen4, with vision
   # and the DFlash2 draft model. One model per process, no auth of its own.
   gufo:
-    image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0
+    image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.44.0
     # Its image runs as a non-root user, which can't raise memlock.
     runAsUser: 0
     # --reasoning-budget: cap thinking at 8k tokens, then force the answer
@@ -111,7 +111,7 @@ apps:
   gufo-flash:
     replicas: 0
     host: gufo-flash
-    image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.41.0
+    image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.44.0
     runAsUser: 0
     command: ["sh", "-c"]
     args:

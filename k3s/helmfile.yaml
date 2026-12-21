@@ -135,7 +135,9 @@ releases:
     namespace: garage
     createNamespace: true
     chart: garage/garage
-    version: 0.9.3
+    # 0.10.x ships Garage 2.5+, which changed the metadata format: no
+    # downgrade below 2.5 after this.
+    version: 0.10.9
     values:
       - ./applications/garage/values.yaml
     needs:

@@ -19,8 +19,13 @@ serviceAccount:
 
 podAnnotations: {}
 
-podSecurityContext: {}
-  # fsGroup: 2000
+# v3 runs as a non-root user and no longer fixes file ownership itself.
+# Our data has been owned by 1000:1000 since v2, so keep that UID.
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  runAsNonRoot: true
 
 securityContext: {}
   # capabilities:
@@ -79,6 +84,11 @@ tolerations: []
 affinity: {}
 
 probes:
+  # First start after a major upgrade migrates the database and answers 503
+  # until it's done; the startup probe gives it up to 10 minutes.
+  startup:
+    periodSeconds: 10
+    failureThreshold: 60
   liveness:
     initialDelaySeconds: 10
     periodSeconds: 10

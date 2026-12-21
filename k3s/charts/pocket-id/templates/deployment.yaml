@@ -44,6 +44,12 @@ spec:
             - name: http
               containerPort: 1411
               protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+            failureThreshold: {{ .Values.probes.startup.failureThreshold }}
           livenessProbe:
             httpGet:
               path: /healthz
@@ -65,7 +71,17 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /app/data
+            # v3 keeps GeoLite and default avatars here; rebuilt on start.
+            - name: cache
+              mountPath: /app/cache
+            # The v2 -> v3 upgrade tool is downloaded and run from here.
+            - name: tmp
+              mountPath: /tmp
       volumes:
+        - name: cache
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
         - name: data
           persistentVolumeClaim:
             claimName: {{ if .Values.persistence.existingClaim }}{{ .Values.persistence.existingClaim }}{{ else }}{{ include "pocket-id.fullname" . }}{{ end }}

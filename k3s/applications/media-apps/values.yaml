@@ -26,7 +26,7 @@ apps:
       - hostPath: /archive/torrents/downloads
         mountPath: /downloads
   radarr:
-    image: lscr.io/linuxserver/radarr:6.4.4
+    image: lscr.io/linuxserver/radarr:7.0.3
     port: 7878
     # Login via tinyauth (Pocket ID); the app's own login is set to External.
     # /api stays open for Seerr and Prowlarr (API key still needed); /ping
@@ -58,7 +58,7 @@ apps:
       - hostPath: /archive/media
         mountPath: /data/media
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:2.6.5
+    image: lscr.io/linuxserver/prowlarr:3.1.0
     port: 9696
     # Sonarr and Radarr reach the indexer feeds at http://prowlarr:9696.
     forwardAuth: true

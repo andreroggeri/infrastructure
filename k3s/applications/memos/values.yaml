@@ -1,5 +1,5 @@
 image:
-  tag: "0.31.0"
+  tag: "26.11.3"
 
 persistence:
   enabled: true
