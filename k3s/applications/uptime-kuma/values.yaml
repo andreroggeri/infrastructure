@@ -1,5 +1,11 @@
 ingress:
   enabled: true
+  # Login via tinyauth (Pocket ID). Kuma's own login is disabled
+  # (setting disableAuth in kuma.db), so this is its only lock. Alerts still
+  # go to Telegram if the login is down. To reach the UI without it:
+  #   kubectl -n uptime-kuma port-forward svc/uptime-kuma 3001:3001
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: tinyauth-forward-auth@kubernetescrd
   className: traefik
   hosts:
     - host: uptime.local.roggeri.com.br

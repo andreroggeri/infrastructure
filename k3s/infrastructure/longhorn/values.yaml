@@ -4,6 +4,12 @@ service:
 
 ingress:
   enabled: true
+  # Login via tinyauth (Pocket ID). tinyauth and Pocket ID store data on
+  # Longhorn, so if Longhorn breaks the login breaks too. Bypass it with:
+  #   kubectl -n longhorn-system port-forward svc/longhorn-frontend 8080:80
+  # then open http://localhost:8080.
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: tinyauth-forward-auth@kubernetescrd
   host: longhorn.local.roggeri.com.br
 
 # Off-site backups to Backblaze B2 (S3 endpoint), next to the restic repo.

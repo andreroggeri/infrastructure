@@ -1,6 +1,9 @@
 hostNetwork: true
 ingress:
   enabled: true
+  # Login via tinyauth (Pocket ID).
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: tinyauth-forward-auth@kubernetescrd
   ingressClassName: traefik
   hosts:
     - host: z2m.local.roggeri.com.br

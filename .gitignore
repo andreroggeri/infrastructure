@@ -22,5 +22,10 @@ k3s/cloudflare-secret.yaml
 k3s/secrets/
 k3s/payload.json
 
+# OPNsense recovery — plaintext creds and config backups, never commit
+pass
+hostname
+config-backup-*.xml
+
 # macOS junk
 .DS_Store

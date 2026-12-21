@@ -8,6 +8,10 @@ persistence:
 
 ingress:
   enabled: true
+  # Login via tinyauth (Pocket ID). Senders use the in-cluster
+  # service (http://apprise.apprise:8000), not this host.
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: tinyauth-forward-auth@kubernetescrd
   className: traefik
   hosts:
     - host: notifications.local.roggeri.com.br
