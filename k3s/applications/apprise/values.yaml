@@ -1,5 +1,5 @@
 image:
-  tag: "v2.0.0"
+  tag: "2.4.0"
 
 persistence:
   enabled: true

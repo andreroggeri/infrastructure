@@ -1,6 +1,6 @@
 evolutionApi:
   image:
-    tag: v2.3.7
+    tag: v2.3.8
   service:
     port: 8080
   env:

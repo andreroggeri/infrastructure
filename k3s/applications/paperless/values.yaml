@@ -1,5 +1,5 @@
 image:
-  tag: "3.3.4"
+  tag: "3.6.2"
 
 # Pinned to the NAS for the consume/export folders on /archive.
 nodeSelector:

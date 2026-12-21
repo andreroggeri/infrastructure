@@ -1,7 +1,7 @@
 image:
   # Chart default is 1.6.12 (EOL since 2020).
   repository: eclipse-mosquitto
-  tag: 2.0.22
+  tag: 2.0.23
 
 service:
   type: ClusterIP

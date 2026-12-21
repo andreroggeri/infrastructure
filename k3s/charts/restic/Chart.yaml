@@ -3,4 +3,4 @@ name: restic
 description: Scheduled restic backups of host paths to an off-site repository
 type: application
 version: 0.1.0
-appVersion: "0.19.1"
+appVersion: "0.20.0"
