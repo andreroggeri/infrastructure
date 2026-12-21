@@ -21,8 +21,6 @@ repositories:
     url: https://ot-container-kit.github.io/helm-charts/
   - name: dirsigler
     url: https://dirsigler.github.io/uptime-kuma-helm
-  - name: memo-mcp
-    url: https://andreroggeri.github.io/memo-mcp/
   - name: tinyauth
     url: https://helm.tinyauth.app
   - name: argo
@@ -182,15 +180,6 @@ releases:
       - ./applications/memos/values.yaml
     needs:
       - longhorn-system/longhorn
-
-  - name: memo-mcp
-    namespace: memos
-    chart: memo-mcp/memo-mcp
-    version: 0.5.0
-    values:
-      - ./applications/memo-mcp/values.yaml
-    needs:
-      - memos/memos
 
   - name: apprise
     namespace: apprise
