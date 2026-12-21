@@ -38,16 +38,24 @@ spec:
               protocol: TCP
           # First start after an upgrade runs database migrations, which can
           # take a while; the startup probe holds off liveness until then.
+          # Probes send the public host: Paperless 3.6+ rejects any Host not
+          # in ALLOWED_HOSTS, and the kubelet would otherwise send the pod IP.
           startupProbe:
             httpGet:
               path: /
               port: http
+              httpHeaders:
+                - name: Host
+                  value: {{ (index .Values.ingress.hosts 0).host | quote }}
             periodSeconds: 10
             failureThreshold: 60
           livenessProbe:
             httpGet:
               path: /
               port: http
+              httpHeaders:
+                - name: Host
+                  value: {{ (index .Values.ingress.hosts 0).host | quote }}
             periodSeconds: 30
             timeoutSeconds: 10
             failureThreshold: 5
@@ -55,6 +63,9 @@ spec:
             httpGet:
               path: /
               port: http
+              httpHeaders:
+                - name: Host
+                  value: {{ (index .Values.ingress.hosts 0).host | quote }}
             periodSeconds: 10
             timeoutSeconds: 5
           resources:
